@@ -315,6 +315,7 @@
       gap: 8px;
     }
 
+
     .ledger-layout {
       display: grid;
       grid-template-columns: 340px 1fr;
@@ -373,6 +374,7 @@
       flex-wrap: wrap;
       gap: 10px;
     }
+
 
     /* Mobile Slide-Out Drawer & Enhanced Mobile UX */
     .mob-menu-btn {
@@ -472,7 +474,7 @@
       .card-hdr input[type="text"], .card-hdr input[type="date"], .card-hdr select { width: 100% !important; }
 
       input, select, textarea {
-        font-size: 16px !important;
+        font-size: 16px !important; /* Prevents iOS/Android auto-zoom */
         padding: 10px 11px;
         min-height: 42px;
       }
@@ -488,6 +490,7 @@
         width: 100%;
       }
 
+      /* Fit A4/A5 Invoice Sheet cleanly inside phone viewport */
       .inv-sheet.size-a4, .inv-sheet.size-a5 {
         padding: 10px;
         font-size: 10px;
@@ -759,3 +762,3526 @@
                   <th>Status</th>
                   <th>Print / A4 PDF</th>
                 </tr>
+              </thead>
+              <tbody id="dashRecentInvoices"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PRODUCTS & SERVICES CATALOG -->
+      <section id="sec-products" class="section">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title" id="prodFormHeading">Add Product or Transport Service</div>
+            <button type="button" class="btn btn-outline btn-sm" id="prodCancelEditBtn" style="display:none;" onclick="cancelProductEdit()">Cancel Edit</button>
+          </div>
+          <form id="productForm" onsubmit="saveProduct(event)">
+            <input type="hidden" id="prodEditId" value="" />
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Product / Service Name (English) *</label>
+                <input type="text" id="prodName" placeholder="e.g. Container Transport Jaleeb to Shuwaikh"
+                  oninput="scheduleAutoTranslateProduct()"
+                  onblur="autoTranslateProductToArabic(true)" required />
+              </div>
+              <div class="form-group">
+                <label>Arabic Translation (الاسم بالعربي - Auto)</label>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <input type="text" id="prodNameAr" dir="rtl" placeholder="الترجمة العربية التلقائية..." style="flex:1;" />
+                  <button type="button" class="btn btn-outline btn-sm" onclick="autoTranslateProductToArabic(true)">🌐 Translate</button>
+                </div>
+              </div>
+            </div>
+            <div class="grid-4">
+              <div class="form-group">
+                <label>Default Unit (الوحدة)</label>
+                <select id="prodUnit">
+                  <option value="TRIP">TRIP</option>
+                  <option value="PCS">PCS</option>
+                  <option value="CTN">CTN</option>
+                  <option value="BNDL">BNDL</option>
+                  <option value="PKT">PKT</option>
+                  <option value="LTR">LTR</option>
+                  <option value="KG">KG</option>
+                  <option value="TON">TON</option>
+                  <option value="HRS">HRS</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Unit Price (KWD)</label>
+                <input type="number" step="0.001" min="0" id="prodPrice" value="0.000" required />
+              </div>
+              <div class="form-group">
+                <label>Opening / Current Stock Qty</label>
+                <input type="number" step="any" id="prodStock" value="0" />
+              </div>
+              <div class="form-group">
+                <label>Category</label>
+                <input type="text" id="prodCategory" placeholder="Transport / Packaging / Goods" />
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>Other units this product can be BOUGHT / SOLD in (optional) &mdash; e.g. 1 CTN = 12 PCS with its own price</label>
+              <div id="prodUnitRows"></div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="addProdUnitRow()">+ Add another unit</button>
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit" id="prodSubmitBtn" class="btn btn-primary btn-sm" style="min-width:190px; justify-content:center;">Save Product</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">Products & Services Master Catalog</div>
+            <input type="text" id="productSearch" placeholder="Search product name or category..." oninput="renderProductsTable()" style="width:240px;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Product / Service (English)</th>
+                  <th>Arabic Name (العربي)</th>
+                  <th>Category</th>
+                  <th>Unit</th>
+                  <th class="num">Unit Price (KWD)</th>
+                  <th class="num">Stock</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CUSTOMERS & VENDORS (With Existing Credit / Opening Receivable & Payable + Edit) -->
+      <section id="sec-contacts" class="section">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title" id="partyFormHeading">Add Customer or Vendor (With Existing Credit / Opening Balance)</div>
+            <button type="button" class="btn btn-outline btn-sm" id="partyCancelEditBtn" style="display:none;" onclick="cancelPartyEdit()">Cancel Edit</button>
+          </div>
+          <form id="partyForm" onsubmit="saveParty(event)">
+            <input type="hidden" id="partyEditId" value="" />
+            <div class="grid-4">
+              <div class="form-group"><label>Customer / Vendor Name *</label><input type="text" id="partyName" required placeholder="e.g. SAMEE" /></div>
+              <div class="form-group">
+                <label>Role *</label>
+                <select id="partyRole">
+                  <option value="Customer">Customer</option>
+                  <option value="Vendor">Vendor</option>
+                  <option value="Both">Customer & Vendor</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Mobile / WhatsApp Number</label><input type="text" id="partyPhone" placeholder="e.g. 51578364" /></div>
+              <div class="form-group"><label>Credit Limit (KWD)</label><input type="number" step="0.001" min="0" id="partyCreditLimit" value="0.000" /></div>
+            </div>
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Existing Receivable / Customer Due (KWD)</label>
+                <input type="number" step="0.001" min="0" id="partyOpeningRec" value="0.000" title="Previous unpaid balance owed by this customer" />
+              </div>
+              <div class="form-group">
+                <label>Existing Payable / Vendor Credit (KWD)</label>
+                <input type="number" step="0.001" min="0" id="partyOpeningPay" value="0.000" title="Previous unpaid credit owed to this vendor" />
+              </div>
+              <div class="form-group"><label>Address / Area (Kuwait)</label><input type="text" id="partyAddress" placeholder="e.g. Shuwaikh Industrial / Jaleeb" /></div>
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit" id="partySubmitBtn" class="btn btn-primary btn-sm" style="min-width:190px; justify-content:center;">Save Customer / Vendor</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">Customers & Vendors Directory</div>
+            <input type="text" id="partySearch" placeholder="Search name or phone..." oninput="renderContactsTable()" style="width:230px;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Role</th>
+                  <th>Phone</th>
+                  <th class="num">Credit Limit</th>
+                  <th class="num">Existing Rec.</th>
+                  <th class="num">Total Receivable</th>
+                  <th class="num">Existing Pay.</th>
+                  <th class="num">Total Payable</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="contactsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SALES INVOICES -->
+      <section id="sec-sales" class="section">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">Sales Invoices Register</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="salesSearch" placeholder="Search invoice #, customer, salesman..." oninput="renderSalesTable()" style="width:240px;" />
+              <button class="btn btn-primary btn-sm" onclick="openNewInvoiceModal()">+ Create Invoice</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Number</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Salesman</th>
+                  <th>Mode</th>
+                  <th class="num">Total (KWD)</th>
+                  <th class="num">Paid (KWD)</th>
+                  <th class="num">Balance (KWD)</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="salesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. QUOTATIONS & ESTIMATES (With Search Button & Dropdown Window for Customer) -->
+      <section id="sec-quotes" class="section">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Create Quotation / Estimate</div></div>
+          <form id="quoteForm" onsubmit="saveQuote(event)">
+            <div class="grid-3">
+              <div class="form-group"><label>Quote Number</label><input type="text" id="quoteNumber" required /></div>
+              <div class="form-group"><label>Date</label><input type="date" id="quoteDate" required /></div>
+              <div class="form-group search-picker-wrap" id="quoteCustPickerWrap">
+                <label>Customer Name *</label>
+                <div class="cust-input-group">
+                  <input type="text" id="quoteCustomer" autocomplete="off" required placeholder="Search customer..."
+                    onfocus="openPartyDropdown('quoteCustomer', 'quoteCustDropdown', 'CUSTOMER')"
+                    oninput="filterPartyDropdown('quoteCustomer', 'quoteCustDropdown', 'CUSTOMER')" />
+                  <button type="button" class="btn btn-primary btn-sm" onclick="togglePartyDropdown('quoteCustomer', 'quoteCustDropdown', 'CUSTOMER')">🔍 Search</button>
+                </div>
+                <div class="dropdown-window" id="quoteCustDropdown"></div>
+              </div>
+            </div>
+            <div class="grid-4">
+              <div class="form-group">
+                <label>Select Product / Service</label>
+                <input type="text" id="quoteItemDesc" list="itemsDatalist" oninput="autofillQuoteProduct()" required placeholder="Pick or type description..." />
+              </div>
+              <div class="form-group"><label>Unit</label><select id="quoteUnit" onchange="onQuoteUnitChange()"></select></div>
+              <div class="form-group"><label>Qty</label><input type="number" step="any" min="0.01" id="quoteQty" value="1" required /></div>
+              <div class="form-group"><label>Unit Rate (KWD)</label><input type="number" step="0.001" min="0" id="quoteRate" value="0.000" required /></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Save Quotation</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Quotations & Estimates (A4 PDF Share & Convert)</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Quote #</th><th>Date</th><th>Customer</th><th>Description</th><th class="num">Amount (KWD)</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="quotesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PURCHASES & VENDOR BILLS (With Search Button & Dropdown Window for Vendor) -->
+      <section id="sec-purchases" class="section">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title" id="billFormHeading">Record Vendor Bill / Purchase</div>
+            <button type="button" class="btn btn-outline btn-sm" id="billCancelEditBtn" style="display:none;" onclick="cancelPurchaseEdit()">Cancel Edit</button>
+          </div>
+          <form id="purchaseForm" onsubmit="savePurchase(event)">
+            <input type="hidden" id="billEditId" value="" />
+            <div class="grid-4">
+              <div class="form-group"><label>Bill Number</label><input type="text" id="billNumber" required /></div>
+              <div class="form-group"><label>Date</label><input type="date" id="billDate" required /></div>
+              <div class="form-group search-picker-wrap" id="billVendorPickerWrap">
+                <label>Vendor / Supplier *</label>
+                <div class="cust-input-group">
+                  <input type="text" id="billVendor" autocomplete="off" required placeholder="Search vendor..."
+                    onfocus="openPartyDropdown('billVendor', 'billVendorDropdown', 'VENDOR')"
+                    oninput="filterPartyDropdown('billVendor', 'billVendorDropdown', 'VENDOR')" />
+                  <button type="button" class="btn btn-primary btn-sm" onclick="togglePartyDropdown('billVendor', 'billVendorDropdown', 'VENDOR')">🔍 Search</button>
+                </div>
+                <div class="dropdown-window" id="billVendorDropdown"></div>
+              </div>
+              <div class="form-group">
+                <label>Payment Account</label>
+                <select id="billPaidAccount">
+                  <option value="UNPAID">Unpaid (Credit Bill)</option>
+                  <option value="CASH">Cash Drawer</option>
+                  <option value="KNET">KNET Terminal</option>
+                  <option value="BANK">Corporate Bank</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label style="margin:0;">Bill Items (Description, Unit, Qty, Rate)</label>
+                <button type="button" class="btn btn-outline btn-sm" onclick="addBillLineItem()">+ Add Item</button>
+              </div>
+              <div id="billLineItemsContainer"></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--border); flex-wrap:wrap; gap:10px;">
+              <div style="font-size:15px; font-weight:800;">Bill Total: <span id="billLiveTotal">0.000</span> KWD</div>
+              <button type="submit" id="billSubmitBtn" class="btn btn-primary btn-sm">Save Vendor Bill</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Vendor Bills Ledger</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Bill #</th><th>Date</th><th>Vendor</th><th>Details</th><th class="num">Total (KWD)</th><th class="num">Balance (KWD)</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="purchasesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. RETURNS (With Search Button & Dropdown Window for Customer / Vendor) -->
+      <section id="sec-returns" class="section">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Sales Return (CN) & Purchase Return (DN)</div></div>
+          <form id="returnForm" onsubmit="saveReturn(event)">
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Return Type</label>
+                <select id="returnType">
+                  <option value="SALES_RETURN">Sales Return (Credit Note - CN)</option>
+                  <option value="PURCHASE_RETURN">Purchase Return (Debit Note - DN)</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Date</label><input type="date" id="returnDate" required /></div>
+              <div class="form-group search-picker-wrap" id="returnPartyPickerWrap">
+                <label>Customer / Vendor Name *</label>
+                <div class="cust-input-group">
+                  <input type="text" id="returnParty" autocomplete="off" required placeholder="Search customer or vendor..."
+                    onfocus="openPartyDropdown('returnParty', 'returnPartyDropdown', 'ALL')"
+                    oninput="filterPartyDropdown('returnParty', 'returnPartyDropdown', 'ALL')" />
+                  <button type="button" class="btn btn-primary btn-sm" onclick="togglePartyDropdown('returnParty', 'returnPartyDropdown', 'ALL')">🔍 Search</button>
+                </div>
+                <div class="dropdown-window" id="returnPartyDropdown"></div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Invoice Ref / Reason</label><input type="text" id="returnReason" required /></div>
+              <div class="form-group"><label>Return Amount (KWD)</label><input type="number" step="0.001" min="0.001" id="returnAmount" value="0.000" required /></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Record Return</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Returns Register</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Note #</th><th>Type</th><th>Date</th><th>Party</th><th>Reason</th><th class="num">Amount (KWD)</th></tr></thead>
+              <tbody id="returnsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. EXPENSES -->
+      <section id="sec-expenses" class="section">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Record Fleet & Operational Expense</div></div>
+          <form id="expenseForm" onsubmit="saveExpense(event)">
+            <div class="grid-3">
+              <div class="form-group"><label>Date</label><input type="date" id="expDate" required /></div>
+              <div class="form-group">
+                <label>Expense Category</label>
+                <select id="expCategory">
+                  <option value="Fuel & Diesel">Fuel & Diesel</option>
+                  <option value="Vehicle Maintenance">Vehicle Maintenance</option>
+                  <option value="Driver Allowance">Driver Allowance</option>
+                  <option value="Port & Customs">Port & Customs</option>
+                  <option value="Office & Rent">Office & Rent</option>
+                  <option value="Other Expense">Other Expense</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Paid From</label>
+                <select id="expAccount">
+                  <option value="CASH">Cash Drawer</option>
+                  <option value="KNET">KNET Terminal</option>
+                  <option value="BANK">Corporate Bank</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Notes / Truck Plate #</label><input type="text" id="expNotes" /></div>
+              <div class="form-group"><label>Amount (KWD)</label><input type="number" step="0.001" min="0.001" id="expAmount" value="0.000" required /></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Save Expense</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Expenses History</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Category</th><th>Account</th><th>Notes</th><th class="num">Amount (KWD)</th><th>Action</th></tr></thead>
+              <tbody id="expensesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. RECEIPTS & PAYMENTS VOUCHERS (New Module) -->
+      <section id="sec-vouchers" class="section">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">Record Customer Receipt (IN) or Vendor Payment (OUT)</div>
+          </div>
+          <form id="voucherForm" onsubmit="saveVoucher(event)">
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Voucher Type *</label>
+                <select id="vchType" onchange="onVoucherTypeChange()">
+                  <option value="RECEIPT">Receive Payment from Customer (+ IN)</option>
+                  <option value="PAYMENT">Make Payment to Vendor (- OUT)</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Date *</label><input type="date" id="vchDate" required /></div>
+              <div class="form-group search-picker-wrap" id="vchPartyPickerWrap">
+                <label id="vchPartyLabel">Customer *</label>
+                <div class="cust-input-group">
+                  <input type="text" id="vchParty" autocomplete="off" required placeholder="Search customer or vendor..."
+                    onfocus="openVoucherPartyDropdown()"
+                    oninput="filterVoucherPartyDropdown()" />
+                  <button type="button" class="btn btn-primary btn-sm" onclick="toggleVoucherPartyDropdown()">🔍 Search</button>
+                </div>
+                <div class="dropdown-window" id="vchPartyDropdown"></div>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Cash / Bank Account *</label>
+                <select id="vchAccount">
+                  <option value="CASH">Cash Drawer (نقداً)</option>
+                  <option value="KNET">KNET Terminal (كي نت)</option>
+                  <option value="BANK">Corporate Bank (تحويل بنكي)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Amount (KWD) *</label>
+                <input type="number" step="0.001" min="0.001" id="vchAmount" value="0.000" required />
+              </div>
+              <div class="form-group">
+                <label>Reference / Cheque / Notes</label>
+                <input type="text" id="vchNotes" placeholder="e.g. Cash collection / Cheque #..." />
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div id="vchPartyLiveBalance" style="font-size:13px; font-weight:700; color:var(--brand-dark);">Select a party to see current due balance</div>
+              <button type="submit" class="btn btn-success btn-sm" style="min-width:190px; justify-content:center;">Save Receipt / Payment</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Receipts & Payments Register</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Voucher #</th>
+                  <th>Type</th>
+                  <th>Date</th>
+                  <th>Customer / Vendor</th>
+                  <th>Account</th>
+                  <th>Notes</th>
+                  <th class="num">Amount (KWD)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="vouchersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- DETAILED RECEIVABLE & PAYABLE PANEL BY CUSTOMER OR VENDOR -->
+      <section id="sec-party_ledger" class="section">
+        <div class="card">
+          <div class="card-hdr">
+            <div>
+              <div class="card-title">Detailed Receivable &amp; Payable Report Panel</div>
+              <div style="font-size:12px; color:var(--muted);">Inspect opening credit, bills/invoices, receipts/payments, and net balance per customer or vendor</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <div class="mode-switch-group">
+                <button type="button" id="plBtnCustomer" class="mode-switch-btn active" onclick="setPartyLedgerMode('CUSTOMER')">Receivable by Customer</button>
+                <button type="button" id="plBtnVendor" class="mode-switch-btn" onclick="setPartyLedgerMode('VENDOR')">Payable by Vendor</button>
+              </div>
+              <button class="btn btn-success btn-sm" onclick="switchTab('vouchers')">💰 Record Receipt / Payment</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" style="margin-bottom:14px;">
+            <div class="kpi-card">
+              <div class="kpi-lbl" id="plSumOpenLbl">Opening Customer Due</div>
+              <div class="kpi-val" id="plSumOpen">0.000 KWD</div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-lbl" id="plSumBilledLbl">Total Invoiced</div>
+              <div class="kpi-val" id="plSumBilled">0.000 KWD</div>
+            </div>
+            <div class="kpi-card amber">
+              <div class="kpi-lbl" id="plSumSettledLbl">Total Received</div>
+              <div class="kpi-val" id="plSumSettled">0.000 KWD</div>
+            </div>
+            <div class="kpi-card red">
+              <div class="kpi-lbl" id="plSumNetLbl">Net Receivable Due</div>
+              <div class="kpi-val" id="plSumNet">0.000 KWD</div>
+            </div>
+          </div>
+
+          <div class="ledger-layout">
+            <!-- Left Party Selector List -->
+            <div style="border:1px solid var(--border); border-radius:10px; background:#fff; overflow:hidden;">
+              <div style="padding:10px; border-bottom:1px solid var(--border); background:#f8fafc;">
+                <input type="text" id="plSearchInput" placeholder="Filter by name or phone..." oninput="renderPartyLedgerPanel()" />
+              </div>
+              <div id="plPartyList" style="max-height:440px; overflow-y:auto;"></div>
+            </div>
+
+            <!-- Right Detailed Statement Breakdown -->
+            <div style="border:1px solid var(--border); border-radius:10px; background:#fff; padding:14px;">
+              <div class="detail-banner" id="plSelectedBanner">
+                <div>
+                  <div style="font-size:15px; font-weight:800;" id="plDetailName">Select a Customer or Vendor</div>
+                  <div style="font-size:12px; color:var(--muted);" id="plDetailMeta">Choose an entry from the list to view detailed bills, payments, and running balance</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:11px; color:var(--muted); font-weight:700;">NET BALANCE DUE</div>
+                  <div style="font-size:18px; font-weight:800; color:var(--danger);" id="plDetailNetDue">0.000 KWD</div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Type / Ref</th>
+                      <th>Description / Notes</th>
+                      <th class="num" id="plColDebit">Debit / Billed (+)</th>
+                      <th class="num" id="plColCredit">Credit / Settled (-)</th>
+                      <th class="num">Running Due</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="plDetailRowsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. BANKING -->
+      <section id="sec-banking" class="section">
+        <div class="kpi-grid">
+          <div class="kpi-card green"><div class="kpi-lbl">Cash Drawer</div><div class="kpi-val" id="balCash">0.000 KWD</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">KNET Terminal</div><div class="kpi-val" id="balKnet">0.000 KWD</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Corporate Bank</div><div class="kpi-val" id="balBank">0.000 KWD</div></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Direct Cash / Bank Adjustment Entry</div></div>
+          <form id="bankTxForm" onsubmit="saveBankTx(event)">
+            <div class="grid-3">
+              <div class="form-group"><label>Date</label><input type="date" id="bankTxDate" required /></div>
+              <div class="form-group">
+                <label>Account</label>
+                <select id="bankTxAccount">
+                  <option value="CASH">Cash Drawer</option>
+                  <option value="KNET">KNET Terminal</option>
+                  <option value="BANK">Corporate Bank</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Direction</label>
+                <select id="bankTxDir">
+                  <option value="IN">Deposit / Receipt (+)</option>
+                  <option value="OUT">Withdrawal / Payment (-)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Description</label><input type="text" id="bankTxDesc" required /></div>
+              <div class="form-group"><label>Amount (KWD)</label><input type="number" step="0.001" min="0.001" id="bankTxAmount" value="0.000" required /></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Record Entry</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Treasury Ledger</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Account</th><th>Description</th><th class="num">In (+)</th><th class="num">Out (-)</th><th>Reconcile</th></tr></thead>
+              <tbody id="bankTxTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. REPORTS -->
+      <section id="sec-reports" class="section">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">Period Financial Statement</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="date" id="repFrom" />
+              <input type="date" id="repTo" />
+              <button class="btn btn-primary btn-sm" onclick="renderReports()">Run Report</button>
+              <button class="btn btn-outline btn-sm" onclick="exportInvoicesCsv()">Export CSV</button>
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card green"><div class="kpi-lbl">Period Sales</div><div class="kpi-val" id="repSales">0.000 KWD</div></div>
+            <div class="kpi-card red"><div class="kpi-lbl">Purchases + Expenses</div><div class="kpi-val" id="repCosts">0.000 KWD</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Net Operating Result</div><div class="kpi-val" id="repNet">0.000 KWD</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. SETTINGS & FULL INVOICE CONTENT EDITOR -->
+      <section id="sec-settings" class="section">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-hdr"><div class="card-title">Edit All Invoice Content, Header, Terms & Footer</div></div>
+            <form id="settingsForm" onsubmit="saveSettings(event)">
+              <div class="grid-2">
+                <div class="form-group"><label>Company Name (English)</label><input type="text" id="setCompanyEn" required /></div>
+                <div class="form-group"><label>Company Name (Arabic)</label><input type="text" id="setCompanyAr" dir="rtl" required /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Header Subtitle / Activity</label><input type="text" id="setTaglineEn" required /></div>
+                <div class="form-group"><label>Cheque Payee Name</label><input type="text" id="setChequePayee" required /></div>
+              </div>
+              <div class="form-group"><label>Footer Address (English)</label><input type="text" id="setAddressEn" required /></div>
+              <div class="form-group"><label>Footer Address (Arabic)</label><input type="text" id="setAddressAr" dir="rtl" required /></div>
+              <div class="grid-3">
+                <div class="form-group"><label>Phone Numbers</label><input type="text" id="setPhones" required /></div>
+                <div class="form-group"><label>Next Invoice #</label><input type="number" id="setNextInvNo" min="1" required /></div>
+                <div class="form-group">
+                  <label>Default Print Size</label>
+                  <select id="setDefaultPrintSize">
+                    <option value="A4">A4 Standard (210 x 297 mm)</option>
+                    <option value="A5">A5 Half-Page (148 x 210 mm)</option>
+                    <option value="80MM">Thermal 80mm Receipt</option>
+                    <option value="58MM">Thermal 58mm Receipt</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Invoice Return Policy / Terms (English - 3 Lines)</label>
+                <textarea id="setTermsEn" rows="3"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Invoice Return Policy / Terms (Arabic - 3 Lines)</label>
+                <textarea id="setTermsAr" rows="3" dir="rtl"></textarea>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Cash Invoice Title (EN)</label><input type="text" id="setCashInvTitleEn" /></div>
+                <div class="form-group"><label>Cash Invoice Title (AR)</label><input type="text" id="setCashInvTitleAr" dir="rtl" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Credit Invoice Title (EN)</label><input type="text" id="setCreditInvTitleEn" /></div>
+                <div class="form-group"><label>Credit Invoice Title (AR)</label><input type="text" id="setCreditInvTitleAr" dir="rtl" /></div>
+              </div>
+              <div class="grid-3">
+                <div class="form-group"><label>Total Box Label</label><input type="text" id="setTotalLabelBilingual" /></div>
+                <div class="form-group"><label>Footer Page Label</label><input type="text" id="setFooterPageLabel" /></div>
+                <div class="form-group"><label>Signature Label</label><input type="text" id="setSignatureLabel" /></div>
+              </div>
+              <div class="form-group"><label>Company Logo / Seal Image</label><input type="file" id="logoUpload" accept="image/*" onchange="handleLogoUpload(event)" /></div>
+              <button type="submit" class="btn btn-primary btn-sm">Save All Invoice & Company Settings</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><div class="card-title">Weekly Auto-Backup & Restore Center</div></div>
+            <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <strong>Weekly Auto-Backup Scheduler</strong>
+                <select id="setAutoBackupEnabled" onchange="toggleAutoBackupSetting()" style="width:140px;">
+                  <option value="true">Enabled (Every 7 Days)</option>
+                  <option value="false">Disabled</option>
+                </select>
+              </div>
+              <div style="font-size:12px; color:var(--muted);" id="autoBackupMetaText">Last Auto-Backup: Never</div>
+              <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-success btn-sm" onclick="runAutoBackupNow(true)">💾 Run & Download Weekly Backup Now</button>
+                <button class="btn btn-outline btn-sm" onclick="restoreInternalSnapshot()">♻️ Restore Last Internal Snapshot</button>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button class="btn btn-outline" onclick="downloadJsonBackup()">Download Manual Backup (JSON)</button>
+              <label class="btn btn-outline" style="justify-content:center; cursor:pointer;">
+                Import Backup File (JSON)
+                <input type="file" accept=".json" style="display:none" onchange="restoreJsonBackup(event)" />
+              </label>
+              <button class="btn btn-danger" onclick="resetAllData()">Reset All Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Bar -->
+  <nav class="mobile-bar" id="mobileBottomBar">
+    <button class="mob-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span>📊</span><span>Home</span></button>
+    <button class="mob-btn" onclick="openNewInvoiceModal()"><span>🧾</span><span>+ Invoice</span></button>
+    <button class="mob-btn" data-tab="vouchers" onclick="switchTab('vouchers')"><span>💰</span><span>Pay/Rec</span></button>
+    <button class="mob-btn" data-tab="party_ledger" onclick="switchTab('party_ledger')"><span>📒</span><span>Ledger</span></button>
+    <button class="mob-btn" onclick="toggleMobileDrawer()"><span>☰</span><span>More</span></button>
+  </nav>
+
+  <!-- Create Invoice Modal -->
+  <div class="modal-backdrop" id="invoiceModal">
+    <div class="modal-box">
+      <div class="card-hdr">
+        <div class="card-title" id="invModalTitle">Create New Sales Invoice</div>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('invoiceModal')">✕ Close</button>
+      </div>
+
+      <div class="rule-banner">
+        <span>🔒 Strict Rule: Only registered <strong>Customers</strong> &amp; <strong>Products</strong> can be selected for invoicing.</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('invoiceModal'); switchTab('contacts');">+ Add Customer</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('invoiceModal'); switchTab('products');">+ Add Product</button>
+        </div>
+      </div>
+
+      <form id="invoiceForm" onsubmit="saveInvoice(event)">
+        <input type="hidden" id="invEditId" value="" />
+        <div class="grid-3">
+          <div class="form-group"><label>Invoice No (رقم الفاتورة)</label><input type="text" id="invNumber" required /></div>
+          <div class="form-group"><label>Date (التاريخ)</label><input type="date" id="invDate" required /></div>
+          <div class="form-group">
+            <label>Invoice Type</label>
+            <select id="invMode">
+              <option value="CASH">CASH INVOICE (الفاتورة النقدية)</option>
+              <option value="CREDIT">CREDIT INVOICE (الفاتورة الآجلة)</option>
+              <option value="KNET">KNET INVOICE (فاتورة كي نت)</option>
+              <option value="BANK">BANK TRANSFER (تحويل بنكي)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group search-picker-wrap" id="customerPickerWrap">
+            <label>Customer (بيانات العميل) *</label>
+            <div class="cust-input-group">
+              <input type="text" id="invCustomer" autocomplete="off" required
+                placeholder="Search registered customer..."
+                onfocus="openPartyDropdown('invCustomer', 'customerDropdownWindow', 'CUSTOMER')"
+                oninput="filterPartyDropdown('invCustomer', 'customerDropdownWindow', 'CUSTOMER')" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="togglePartyDropdown('invCustomer', 'customerDropdownWindow', 'CUSTOMER')">🔍 Search</button>
+            </div>
+            <div class="dropdown-window" id="customerDropdownWindow"></div>
+          </div>
+          <div class="form-group"><label>Salesman (البائع)</label><input type="text" id="invSalesman" placeholder="e.g. SADHAM" /></div>
+          <div class="form-group"><label>Paid Now (KWD)</label><input type="number" step="0.001" min="0" id="invPaidNow" value="0.000" /></div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group"><label>LPO No (رقم طلب الشراء)</label><input type="text" id="invLpoNo" /></div>
+          <div class="form-group"><label>Quotation No (رقم عرض السعر)</label><input type="text" id="invQuotationNo" /></div>
+          <div class="form-group"><label>Proforma No / Remarks</label><input type="text" id="invProformaNo" /></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label style="margin:0;">Items (Registered Products Only)</label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addLineItem()">+ Add Item</button>
+          </div>
+          <div id="lineItemsContainer"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid var(--border);">
+          <div style="font-size:16px; font-weight:800;">Total / الإجمالي: <span id="invLiveTotal">0.000</span> KWD</div>
+          <button type="submit" id="invSubmitBtn" class="btn btn-primary">Save & Open Print / A4 PDF</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Multi-Size Print & A4 PDF Share Modal -->
+  <div class="modal-backdrop" id="printModal">
+    <div class="modal-box">
+      <div class="card-hdr no-print">
+        <div>
+          <div class="card-title" id="printModalHeading">Document Print & A4 PDF Share</div>
+          <div style="font-size:11px; color:var(--muted);">Share generates a real A4 PDF file • Print supports A4, A5, Thermal 80mm & 58mm</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <select id="printFormatSelect" onchange="changePrintFormat(this.value)" style="width:155px; padding:6px 8px; font-weight:600;">
+            <option value="A4">📄 A4 Size (Full)</option>
+            <option value="A5">📄 A5 Size (Half)</option>
+            <option value="80MM">🧾 Thermal 80mm</option>
+            <option value="58MM">🧾 Thermal 58mm</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="triggerSystemPrint()">🖨️ Print</button>
+          <button class="btn btn-success btn-sm" onclick="shareDocumentAsA4Pdf()">📤 Share A4 PDF</button>
+          <button class="btn btn-outline btn-sm" onclick="printBluetoothEscPos()">📶 BT Print</button>
+          <button class="btn btn-outline btn-sm" onclick="closeModal('printModal')">✕</button>
+        </div>
+      </div>
+      <div id="printableArea"></div>
+    </div>
+  </div>
+
+  <datalist id="partyDatalist"></datalist>
+  <datalist id="itemsDatalist"></datalist>
+
+  <script>
+    var STORAGE_KEY = 'albatros_accounts_pro_v19';
+    var WEEKLY_SNAP_KEY = 'albatros_weekly_snapshot_v3';
+
+    var DEFAULT_STATE = {
+      lang: 'en',
+      settings: {
+        companyEn: 'Al-Batros Group For Goods Transport Co.',
+        companyAr: 'شركة مجموعة البترس لنقل البضائع',
+        taglineEn: 'ALL TYPES OF GOODS TRANSPORT & LOGISTICS SERVICES',
+        addressEn: 'Jaleeb - Al-Shuyoukh, Block 1 - Saud Saad Al-Salahi Complex, 1st Floor - Office 17',
+        addressAr: 'جليب الشيوخ - قطعة ١، مجمع سعود سعد الصلاحي، الدور الأول - مكتب ١٧',
+        phones: '99417500 - 65143959',
+        chequePayee: 'Al-Batros Group For Goods Transport Co.',
+        termsEn: 'Original invoice must be produced for sales return.\nGoods cannot be returned after 14 days from the date of invoice.\nReturn goods and packing should be same as display condition at the time of purchase.',
+        termsAr: 'يلزم إصدار الفاتورة الأصلية لمرتجع المبيعات.\nلا يمكن إرجاع البضاعة بعد 14 يوم من تاريخ الفاتورة.\nحالة البضاعة والعبوات المرتجعة يجب أن تطابق نفس الحالة المعروضة وقت الشراء.',
+        footerPageLabel: '1/1 | Page',
+        signatureLabel: 'Receiver Signature / توقيع المستلم',
+        cashInvTitleEn: 'CASH INVOICE',
+        cashInvTitleAr: 'الفاتورة النقدية',
+        creditInvTitleEn: 'CREDIT INVOICE',
+        creditInvTitleAr: 'الفاتورة الآجلة',
+        totalLabelBilingual: 'Total / الإجمالي',
+        defaultPrintSize: 'A4',
+        autoBackupWeekly: true,
+        lastAutoBackupTs: 0,
+        nextInvoiceNo: 3901,
+        nextQuoteNo: 3901,
+        nextBillNo: 3901,
+        nextReturnNo: 3901,
+        nextVoucherNo: 3901,
+        logoDataUrl: ''
+      },
+      products: [],
+      invoices: [],
+      quotes: [],
+      purchases: [],
+      returns: [],
+      expenses: [],
+      vouchers: [],
+      bankTx: [],
+      parties: [],
+      itemsHistory: []
+    };
+
+    var TAB_TITLES = {
+      dashboard: 'Executive Dashboard',
+      products: 'Products & Services Catalog',
+      contacts: 'Customers & Vendors Directory',
+      sales: 'Sales Invoices',
+      quotes: 'Quotations & Estimates (A4 PDF Share)',
+      purchases: 'Vendor Bills & Purchases',
+      returns: 'Credit & Debit Notes (Returns)',
+      expenses: 'Fleet & Operational Expenses',
+      vouchers: 'Customer Receipts & Vendor Payments',
+      party_ledger: 'Detailed Receivable & Payable Report',
+      banking: 'Cash, KNET & Bank Treasury',
+      reports: 'Financial Reports',
+      settings: 'Invoice Content & System Settings'
+    };
+
+    function deepCopy(o) { return JSON.parse(JSON.stringify(o)); }
+
+    /* ---------------- UNITS (PCS, CTN, BNDL, PKT, LTR, KG ...) ---------------- */
+    var UNIT_LIST = ['PCS', 'CTN', 'BNDL', 'PKT', 'LTR', 'KG', 'TRIP', 'TON', 'HRS'];
+
+    function getProductUnits(p) {
+      if (!p) return [];
+      var base = String(p.unit || 'PCS').toUpperCase();
+      var out = [{ unit: base, factor: 1, price: Number(p.price || 0) }];
+      (Array.isArray(p.units) ? p.units : []).forEach(function (u) {
+        var name = String(u.unit || '').toUpperCase();
+        var f = Number(u.factor) > 0 ? Number(u.factor) : 1;
+        if (!name || out.some(function (o) { return o.unit === name; })) return;
+        var pr = Number(u.price) > 0 ? Number(u.price) : Number((Number(p.price || 0) * f).toFixed(3));
+        out.push({ unit: name, factor: f, price: pr });
+      });
+      return out;
+    }
+
+    function unitFactor(prod, unit) {
+      if (!prod) return 1;
+      var u = String(unit || '').toUpperCase();
+      var hit = getProductUnits(prod).filter(function (x) { return x.unit === u; })[0];
+      return hit ? hit.factor : 1;
+    }
+
+    function unitPrice(prod, unit) {
+      if (!prod) return 0;
+      var u = String(unit || '').toUpperCase();
+      var hit = getProductUnits(prod).filter(function (x) { return x.unit === u; })[0];
+      return hit ? hit.price : Number(prod.price || 0);
+    }
+
+    /* quantity in the product's BASE unit (used for stock in / out) */
+    function stockQty(desc, unit, qty) {
+      var prod = findProductByName(desc);
+      return Number(qty || 0) * unitFactor(prod, unit);
+    }
+
+    function buildUnitOptions(prod, selected) {
+      var names = prod ? getProductUnits(prod).map(function (x) { return x.unit; }) : UNIT_LIST.slice();
+      var sel = String(selected || '').toUpperCase();
+      if (sel && names.indexOf(sel) === -1) names.unshift(sel);
+      if (!sel) sel = names[0];
+      return names.map(function (n) {
+        return '<option value="' + escapeHtml(n) + '"' + (n === sel ? ' selected' : '') + '>' + escapeHtml(n) + '</option>';
+      }).join('');
+    }
+
+    function unitSummary(p) {
+      var us = getProductUnits(p);
+      if (us.length <= 1) return us.length ? us[0].unit : '-';
+      return us[0].unit + ' (+ ' + us.slice(1).map(function (u) { return u.unit + '=' + u.factor + ' ' + us[0].unit; }).join(', ') + ')';
+    }
+
+    function onUnitChange(selectEl) {
+      var row = selectEl.closest('.line-row');
+      if (!row) return;
+      var prod = findProductByName(row.querySelector('.item-desc').value);
+      if (prod) row.querySelector('.item-rate').value = unitPrice(prod, selectEl.value).toFixed(3);
+      if (selectEl.closest('#billLineItemsContainer')) recalcBillForm(); else recalcInvoiceModal();
+    }
+
+    /* product form: extra unit rows */
+    function addProdUnitRow(unit, factor, price) {
+      var box = document.getElementById('prodUnitRows');
+      if (!box) return;
+      var row = document.createElement('div');
+      row.className = 'prod-unit-row';
+      row.style.cssText = 'display:flex; gap:6px; align-items:center; margin-bottom:6px; flex-wrap:wrap;';
+      var opts = UNIT_LIST.map(function (n) {
+        return '<option value="' + n + '"' + (n === String(unit || 'CTN').toUpperCase() ? ' selected' : '') + '>' + n + '</option>';
+      }).join('');
+      row.innerHTML =
+        '<select class="pu-unit" style="width:90px;">' + opts + '</select>' +
+        '<span>=</span>' +
+        '<input type="number" step="any" min="0.0001" class="pu-factor" placeholder="How many base units" value="' + (factor || '') + '" style="width:120px;" />' +
+        '<span class="pu-base-lbl">base unit</span>' +
+        '<input type="number" step="0.001" min="0" class="pu-price" placeholder="Price (KWD)" value="' + (price ? Number(price).toFixed(3) : '') + '" style="width:110px;" />' +
+        '<button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove();">✕</button>';
+      box.appendChild(row);
+    }
+
+    function setProdUnitRows(list) {
+      var box = document.getElementById('prodUnitRows');
+      if (box) box.innerHTML = '';
+      (list || []).forEach(function (u) { addProdUnitRow(u.unit, u.factor, u.price); });
+    }
+
+    function collectProdUnits() {
+      var base = document.getElementById('prodUnit').value;
+      var out = [];
+      document.querySelectorAll('#prodUnitRows .prod-unit-row').forEach(function (row) {
+        var u = row.querySelector('.pu-unit').value;
+        var f = parseFloat(row.querySelector('.pu-factor').value) || 0;
+        var pr = parseFloat(row.querySelector('.pu-price').value) || 0;
+        if (!u || u === base || f <= 0) return;
+        if (out.some(function (o) { return o.unit === u; })) return;
+        out.push({ unit: u, factor: f, price: Number(pr.toFixed(3)) });
+      });
+      return out;
+    }
+
+    /* ---------------- ANDROID APK (Capacitor) helpers ---------------- */
+    function isNativeApp() {
+      try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; }
+    }
+
+    function blobToBase64(blob) {
+      return new Promise(function (resolve, reject) {
+        var r = new FileReader();
+        r.onload = function () { resolve(String(r.result).split(',')[1] || ''); };
+        r.onerror = function () { reject(new Error('read failed')); };
+        r.readAsDataURL(blob);
+      });
+    }
+
+    /* Saves/shares a file. In the APK this opens the Android share sheet (Save to Files, WhatsApp, Drive...) */
+    async function saveOrShareFile(filename, blob) {
+      if (isNativeApp()) {
+        try {
+          var P = window.Capacitor.Plugins;
+          var b64 = await blobToBase64(blob);
+          var w = await P.Filesystem.writeFile({ path: filename, data: b64, directory: 'CACHE' });
+          await P.Share.share({ title: filename, url: w.uri, dialogTitle: 'Save or share ' + filename });
+          return true;
+        } catch (e) {
+          var m = String((e && e.message) || e);
+          if (/cancel/i.test(m)) return true;
+          showToast('Could not save file: ' + m, 'error');
+          return false;
+        }
+      }
+      var a = document.createElement('a');
+      var url = URL.createObjectURL(blob);
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      return true;
+    }
+
+    window.addEventListener('error', function (ev) {
+      try { showToast('Error: ' + (ev && ev.message ? ev.message : 'unknown'), 'error'); } catch (e) {}
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      try { showToast('Error: ' + (ev && ev.reason && ev.reason.message ? ev.reason.message : 'task failed'), 'error'); } catch (e) {}
+    });
+
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('albatros_accounts_pro_v18') || localStorage.getItem('albatros_accounts_pro_v17') || localStorage.getItem('albatros_accounts_pro_v16') || localStorage.getItem('albatros_accounts_pro_v15') || localStorage.getItem('albatros_accounts_pro_v14') || localStorage.getItem('albatros_accounts_pro_v13') || localStorage.getItem('albatros_accounts_pro_v12') || localStorage.getItem('albatros_accounts_pro_v11') || localStorage.getItem('albatros_accounts_pro_v10') || localStorage.getItem('albatros_accounts_pro_v9') || localStorage.getItem('albatros_accounts_pro_v8') || localStorage.getItem('albatros_accounts_pro_v7') || localStorage.getItem('albatros_accounts_pro_v6') || localStorage.getItem('albatros_accounts_pro_v5') || localStorage.getItem('albatros_accounts_pro_v4');
+        if (!raw) return deepCopy(DEFAULT_STATE);
+        var p = JSON.parse(raw);
+        var base = deepCopy(DEFAULT_STATE);
+        for (var k in p) { if (k !== 'settings') base[k] = p[k]; }
+        if (p.settings) { for (var s in p.settings) base.settings[s] = p.settings[s]; }
+        return base;
+      } catch (e) { return deepCopy(DEFAULT_STATE); }
+    }
+
+    var state = loadState();
+    var currentPreviewDoc = null;
+    var currentPrintFormat = state.settings.defaultPrintSize || 'A4';
+    var btDevice = null;
+    var btCharacteristic = null;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      refreshAll();
+    }
+
+    function fmtKwd(num) { return Number(num || 0).toFixed(3) + ' KWD'; }
+    function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+    function showToast(msg, type) {
+      var wrap = document.getElementById('toastWrap');
+      var div = document.createElement('div');
+      div.className = 'toast ' + (type || '');
+      div.textContent = msg;
+      wrap.appendChild(div);
+      setTimeout(function () { div.remove(); }, 3400);
+    }
+
+    /* ---------------- WEEKLY AUTO-BACKUP ---------------- */
+    function checkWeeklyAutoBackup() {
+      if (!state.settings.autoBackupWeekly) return;
+      var now = Date.now();
+      var sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+      var last = Number(state.settings.lastAutoBackupTs || 0);
+      if (now - last >= sevenDaysMs) {
+        runAutoBackupNow(false);
+      }
+    }
+
+    function runAutoBackupNow(downloadFile) {
+      try {
+        state.settings.lastAutoBackupTs = Date.now();
+        localStorage.setItem(WEEKLY_SNAP_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (downloadFile) {
+          var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          saveOrShareFile('AlBatros-Weekly-AutoBackup-' + todayStr() + '.json', blob);
+          showToast('Weekly backup saved & downloaded.', 'success');
+        } else {
+          showToast('Weekly auto-backup snapshot updated.', 'success');
+        }
+        refreshAll();
+      } catch (e) {}
+    }
+
+    function restoreInternalSnapshot() {
+      try {
+        var raw = localStorage.getItem(WEEKLY_SNAP_KEY);
+        if (!raw) { showToast('No internal weekly snapshot found yet.', 'error'); return; }
+        state = JSON.parse(raw);
+        saveState();
+        showToast('Restored from last weekly snapshot.', 'success');
+      } catch (e) { showToast('Failed to restore snapshot.', 'error'); }
+    }
+
+    function toggleAutoBackupSetting() {
+      state.settings.autoBackupWeekly = document.getElementById('setAutoBackupEnabled').value === 'true';
+      saveState();
+      showToast('Auto-backup setting updated.', 'success');
+    }
+
+    /* ---------------- LOGO & LANGUAGE ---------------- */
+    function renderLogo(el) {
+      if (!el) return;
+      if (state.settings.logoDataUrl) {
+        el.innerHTML = '<img src="' + state.settings.logoDataUrl + '" alt="Logo" />';
+      } else {
+        var svg = document.getElementById('defaultSealSvg');
+        el.innerHTML = svg ? svg.outerHTML.replace('style="display:none"', '') : '';
+      }
+    }
+
+    function handleLogoUpload(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        state.settings.logoDataUrl = ev.target.result;
+        saveState();
+        showToast('Company logo updated.', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'en' ? 'ar' : 'en';
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('langBtn').textContent = state.lang === 'en' ? 'العربية' : 'English';
+      saveState();
+    }
+
+    function toggleMobileDrawer() {
+      var sb = document.getElementById('appSidebar');
+      var bd = document.getElementById('sbBackdrop');
+      if (!sb || !bd) return;
+      var willOpen = !sb.classList.contains('mobile-open');
+      sb.classList.toggle('mobile-open', willOpen);
+      bd.classList.toggle('open', willOpen);
+    }
+
+    function closeMobileDrawer() {
+      var sb = document.getElementById('appSidebar');
+      var bd = document.getElementById('sbBackdrop');
+      if (sb) sb.classList.remove('mobile-open');
+      if (bd) bd.classList.remove('open');
+    }
+
+    function switchTab(tabName) {
+      closeMobileDrawer();
+      document.querySelectorAll('.section').forEach(function (s) { s.classList.remove('active'); });
+      var target = document.getElementById('sec-' + tabName);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-item, .mob-pill, .mob-btn').forEach(function (t) {
+        if (t.hasAttribute('data-tab')) {
+          t.classList.toggle('active', t.getAttribute('data-tab') === tabName);
+        }
+      });
+      var activePill = document.querySelector('.mob-pill[data-tab="' + tabName + '"]');
+      if (activePill && activePill.scrollIntoView) {
+        activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      document.getElementById('topPageTitle').textContent = TAB_TITLES[tabName] || 'Al-Batros Accounts Pro';
+      if (tabName === 'settings') populateSettingsForm();
+      if (tabName === 'reports') renderReports();
+      if (tabName === 'vouchers') onVoucherTypeChange();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    /* ---------------- PARTY BALANCES (INCLUDING EXISTING / OPENING CREDIT) ---------------- */
+    function getPartyNetBalances(partyName) {
+      var clean = (partyName || '').trim().toLowerCase();
+      var party = state.parties.find(function (p) { return p.name.toLowerCase() === clean; });
+      var openRec = party ? Number(party.openingRec || 0) : 0;
+      var openPay = party ? Number(party.openingPay || 0) : 0;
+
+      // Sum remaining balance across active invoices for this customer
+      var invDue = state.invoices
+        .filter(function (i) { return i && (i.customer || '').trim().toLowerCase() === clean; })
+        .reduce(function (s, i) {
+          var tot = Number(i.total || 0);
+          var paid = Number(i.paid || 0);
+          var rem = i.balance !== undefined && i.balance !== null ? Number(i.balance) : Math.max(0, tot - paid);
+          return s + Math.max(0, rem);
+        }, 0);
+
+      // Sum remaining balance across active vendor bills for this vendor
+      var billDue = state.purchases
+        .filter(function (b) { return b && (b.vendor || '').trim().toLowerCase() === clean; })
+        .reduce(function (s, b) {
+          var tot = Number(b.total || 0);
+          var paid = Number(b.paid || 0);
+          var rem = b.balance !== undefined && b.balance !== null ? Number(b.balance) : Math.max(0, tot - paid);
+          return s + Math.max(0, rem);
+        }, 0);
+
+      // Sales returns (CN) reduce customer receivable; Purchase returns (DN) reduce vendor payable
+      var salesRetTotal = state.returns
+        .filter(function (r) { return r && r.type === 'SALES_RETURN' && (r.party || '').trim().toLowerCase() === clean; })
+        .reduce(function (s, r) { return s + Number(r.amount || 0); }, 0);
+
+      var purchRetTotal = state.returns
+        .filter(function (r) { return r && r.type === 'PURCHASE_RETURN' && (r.party || '').trim().toLowerCase() === clean; })
+        .reduce(function (s, r) { return s + Number(r.amount || 0); }, 0);
+
+      // Unallocated receipt/payment vouchers against opening balances
+      var unallocRecPaid = state.vouchers
+        .filter(function (v) { return v && v.type === 'RECEIPT' && (v.party || '').trim().toLowerCase() === clean; })
+        .reduce(function (s, v) { return s + Number(v.unallocatedToOpening || 0); }, 0);
+
+      var unallocPayPaid = state.vouchers
+        .filter(function (v) { return v && v.type === 'PAYMENT' && (v.party || '').trim().toLowerCase() === clean; })
+        .reduce(function (s, v) { return s + Number(v.unallocatedToOpening || 0); }, 0);
+
+      var totalReceivable = Math.max(0, Number((openRec + invDue - unallocRecPaid - salesRetTotal).toFixed(3)));
+      var totalPayable = Math.max(0, Number((openPay + billDue - unallocPayPaid - purchRetTotal).toFixed(3)));
+      return {
+        openRec: openRec,
+        openPay: openPay,
+        invDue: Number(invDue.toFixed(3)),
+        billDue: Number(billDue.toFixed(3)),
+        totalReceivable: totalReceivable,
+        totalPayable: totalPayable
+      };
+    }
+
+    /* ---------------- REUSABLE PARTY SEARCH & DROPDOWN WINDOW FOR ALL PAGES ---------------- */
+    function getPartiesByRoleFilter(roleFilter) {
+      return state.parties.filter(function (p) {
+        if (roleFilter === 'CUSTOMER') return p.role === 'Customer' || p.role === 'Both';
+        if (roleFilter === 'VENDOR') return p.role === 'Vendor' || p.role === 'Both';
+        return true;
+      });
+    }
+
+    function openPartyDropdown(inputId, dropdownId, roleFilter) {
+      filterPartyDropdown(inputId, dropdownId, roleFilter);
+      var dd = document.getElementById(dropdownId);
+      if (dd) dd.classList.add('open');
+    }
+
+    function togglePartyDropdown(inputId, dropdownId, roleFilter) {
+      var dd = document.getElementById(dropdownId);
+      if (!dd) return;
+      if (dd.classList.contains('open')) {
+        dd.classList.remove('open');
+      } else {
+        openPartyDropdown(inputId, dropdownId, roleFilter);
+        var inp = document.getElementById(inputId);
+        if (inp) inp.focus();
+      }
+    }
+
+    function filterPartyDropdown(inputId, dropdownId, roleFilter) {
+      var inp = document.getElementById(inputId);
+      var dd = document.getElementById(dropdownId);
+      if (!inp || !dd) return;
+      var q = (inp.value || '').toLowerCase().trim();
+      var list = getPartiesByRoleFilter(roleFilter).filter(function (p) {
+        return !q || p.name.toLowerCase().indexOf(q) !== -1 || (p.phone || '').toLowerCase().indexOf(q) !== -1;
+      });
+
+      if (!list.length) {
+        dd.innerHTML = '<div class="dd-empty">No matching party found. Add in "Customers & Vendors".</div>';
+      } else {
+        dd.innerHTML = list.map(function (p) {
+          var bals = getPartyNetBalances(p.name);
+          var dueInfo = roleFilter === 'VENDOR'
+            ? ('Due: ' + bals.totalPayable.toFixed(3) + ' KWD')
+            : ('Due: ' + bals.totalReceivable.toFixed(3) + ' KWD');
+          var sub = [p.role, p.phone ? ('Tel: ' + p.phone) : '', dueInfo].filter(Boolean).join(' • ');
+          return '<div class="dd-item" onclick="selectPartyFromDropdown(\'' + inputId + '\',\'' + dropdownId + '\',\'' + p.id + '\')">' +
+            '<div><strong>' + escapeHtml(p.name) + '</strong><div class="dd-sub">' + escapeHtml(sub) + '</div></div>' +
+            '<span class="badge badge-draft">Select</span>' +
+          '</div>';
+        }).join('');
+      }
+      dd.classList.add('open');
+    }
+
+    function selectPartyFromDropdown(inputId, dropdownId, partyId) {
+      var p = state.parties.find(function (x) { return x.id === partyId; });
+      if (!p) return;
+      var inp = document.getElementById(inputId);
+      if (inp) inp.value = p.name;
+      var dd = document.getElementById(dropdownId);
+      if (dd) dd.classList.remove('open');
+      if (inputId === 'vchParty') updateVoucherPartyBalanceLabel();
+    }
+
+    // Voucher page specific dropdown wrappers
+    function onVoucherTypeChange() {
+      var t = document.getElementById('vchType').value;
+      document.getElementById('vchPartyLabel').textContent = t === 'RECEIPT' ? 'Customer (Receive From) *' : 'Vendor (Pay To) *';
+      document.getElementById('vchParty').value = '';
+      document.getElementById('vchPartyLiveBalance').textContent = 'Select a party to see current due balance';
+    }
+
+    function openVoucherPartyDropdown() {
+      var role = document.getElementById('vchType').value === 'RECEIPT' ? 'CUSTOMER' : 'VENDOR';
+      openPartyDropdown('vchParty', 'vchPartyDropdown', role);
+    }
+
+    function filterVoucherPartyDropdown() {
+      var role = document.getElementById('vchType').value === 'RECEIPT' ? 'CUSTOMER' : 'VENDOR';
+      filterPartyDropdown('vchParty', 'vchPartyDropdown', role);
+      updateVoucherPartyBalanceLabel();
+    }
+
+    function toggleVoucherPartyDropdown() {
+      var role = document.getElementById('vchType').value === 'RECEIPT' ? 'CUSTOMER' : 'VENDOR';
+      togglePartyDropdown('vchParty', 'vchPartyDropdown', role);
+    }
+
+    function updateVoucherPartyBalanceLabel() {
+      var name = (document.getElementById('vchParty').value || '').trim();
+      var el = document.getElementById('vchPartyLiveBalance');
+      if (!name) { el.textContent = 'Select a party to see current due balance'; return; }
+      var bals = getPartyNetBalances(name);
+      var isRec = document.getElementById('vchType').value === 'RECEIPT';
+      el.textContent = isRec
+        ? ('Customer Receivable Due: ' + fmtKwd(bals.totalReceivable))
+        : ('Vendor Payable Due: ' + fmtKwd(bals.totalPayable));
+    }
+
+    // Close any open dropdown window when clicking outside
+    document.addEventListener('click', function (ev) {
+      document.querySelectorAll('.search-picker-wrap').forEach(function (wrap) {
+        var dd = wrap.querySelector('.dropdown-window');
+        if (dd && !wrap.contains(ev.target)) dd.classList.remove('open');
+      });
+    });
+
+    /* ---------------- AUTO ENGLISH -> ARABIC TRANSLATOR ---------------- */
+    var EN_AR_DICT = {
+      'container transport': 'نقل حاويات',
+      'goods transport': 'نقل بضائع',
+      'local transport': 'نقل داخلي',
+      'truck rental': 'إيجار شاحنة',
+      'lorry transport': 'نقل لوري',
+      'pickup transport': 'نقل بيك أب',
+      'half lorry': 'هاف لوري',
+      'trailer transport': 'نقل تريلا',
+      'port clearance': 'تخليص جمركي',
+      'loading and unloading': 'تحميل وتنزيل',
+      'delivery charges': 'رسوم توصيل',
+      'freight charges': 'أجور شحن',
+      'warehouse storage': 'تخزين مستودع',
+      'jaleeb': 'جليب الشيوخ',
+      'shuwaikh': 'الشويخ',
+      'shuwaikh port': 'ميناء الشويخ',
+      'shuaiba port': 'ميناء الشعيبة',
+      'ahmadi': 'الأحمدي',
+      'farwaniya': 'الفروانية',
+      'hawally': 'حولي',
+      'salmiya': 'السالمية',
+      'jahra': 'الجهراء',
+      'sabhan': 'صبحان',
+      'rai': 'الري',
+      'ardiya': 'العارضية',
+      'amghara': 'أمغرة',
+      'kuwait city': 'مدينة الكويت',
+      'airport': 'المطار',
+      'trip': 'رحلة',
+      'transport': 'نقل',
+      'delivery': 'توصيل',
+      'container': 'حاوية',
+      'box': 'صندوق',
+      'carton': 'كرتون',
+      'service': 'خدمة',
+      'services': 'خدمات',
+      'to': 'إلى',
+      'from': 'من'
+    };
+
+    function offlineTranslateEnToAr(text) {
+      var clean = (text || '').trim();
+      if (!clean) return '';
+      var lower = clean.toLowerCase();
+      if (EN_AR_DICT[lower]) return EN_AR_DICT[lower];
+      var result = lower;
+      var keys = Object.keys(EN_AR_DICT).sort(function (a, b) { return b.length - a.length; });
+      var matchedAny = false;
+      keys.forEach(function (k) {
+        var re = new RegExp('\\b' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
+        if (re.test(result)) {
+          result = result.replace(re, EN_AR_DICT[k]);
+          matchedAny = true;
+        }
+      });
+      return matchedAny ? result : '';
+    }
+
+    var translateTimer = null;
+    function scheduleAutoTranslateProduct() {
+      clearTimeout(translateTimer);
+      translateTimer = setTimeout(function () { autoTranslateProductToArabic(false); }, 400);
+    }
+
+    async function translateEnglishToArabicText(enText) {
+      var clean = (enText || '').trim();
+      if (!clean) return '';
+      if (/[\u0600-\u06FF]/.test(clean)) return clean;
+      try {
+        var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q=' + encodeURIComponent(clean);
+        if (typeof navigator.onLine === 'boolean' && !navigator.onLine) return offlineTranslateEnToAr(clean);
+        var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var tmo = setTimeout(function () { if (ctrl) ctrl.abort(); }, 2500);
+        var resp = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+        clearTimeout(tmo);
+        if (resp.ok) {
+          var data = await resp.json();
+          if (data && data[0] && Array.isArray(data[0])) {
+            var translated = data[0].map(function (seg) { return seg[0] || ''; }).join('').trim();
+            if (translated) return translated;
+          }
+        }
+      } catch (e) {}
+      return offlineTranslateEnToAr(clean);
+    }
+
+    async function autoTranslateProductToArabic(forceOverwrite) {
+      var enInput = document.getElementById('prodName');
+      var arInput = document.getElementById('prodNameAr');
+      if (!enInput || !arInput) return;
+      var enVal = enInput.value.trim();
+      if (!enVal) { if (forceOverwrite) arInput.value = ''; return; }
+      if (!forceOverwrite && arInput.value.trim() !== '' && arInput.dataset.autoFilled !== 'true') return;
+      var translated = await translateEnglishToArabicText(enVal);
+      if (translated) {
+        arInput.value = translated;
+        arInput.dataset.autoFilled = 'true';
+      }
+    }
+
+    /* ---------------- PRODUCTS & SERVICES CATALOG ---------------- */
+    async function saveProduct(e) {
+      e.preventDefault();
+      var editId = document.getElementById('prodEditId').value;
+      var name = document.getElementById('prodName').value.trim();
+      var nameAr = document.getElementById('prodNameAr').value.trim();
+      var unit = document.getElementById('prodUnit').value;
+      var price = Number((parseFloat(document.getElementById('prodPrice').value) || 0).toFixed(3));
+      var stock = parseFloat(document.getElementById('prodStock').value) || 0;
+      var category = document.getElementById('prodCategory').value.trim() || 'General';
+
+      if (!nameAr && name) nameAr = await translateEnglishToArabicText(name);
+
+      if (editId) {
+        var existing = state.products.find(function (p) { return p.id === editId; });
+        if (existing) {
+          existing.name = name; existing.nameAr = nameAr; existing.unit = unit; existing.units = collectProdUnits();
+          existing.price = price; existing.stock = stock; existing.category = category;
+        }
+        cancelProductEdit();
+        showToast('Product updated.', 'success');
+      } else {
+        var idx = state.products.findIndex(function (p) { return p.name.toLowerCase() === name.toLowerCase(); });
+        var prodObj = { id: 'PRD-' + Date.now(), name: name, nameAr: nameAr, unit: unit, units: collectProdUnits(), price: price, stock: stock, category: category };
+        if (idx >= 0) state.products[idx] = prodObj;
+        else state.products.unshift(prodObj);
+        document.getElementById('productForm').reset();
+        setProdUnitRows([]);
+        document.getElementById('prodNameAr').dataset.autoFilled = 'true';
+        document.getElementById('prodPrice').value = '0.000';
+        showToast('Product saved.', 'success');
+      }
+
+      recordItem(name);
+      saveState();
+    }
+
+    function editProduct(id) {
+      var p = state.products.find(function (x) { return x.id === id; });
+      if (!p) return;
+      document.getElementById('prodEditId').value = p.id;
+      document.getElementById('prodName').value = p.name;
+      document.getElementById('prodNameAr').value = p.nameAr || '';
+      document.getElementById('prodNameAr').dataset.autoFilled = p.nameAr ? 'false' : 'true';
+      document.getElementById('prodUnit').value = p.unit || 'TRIP';
+      setProdUnitRows(p.units || []);
+      document.getElementById('prodPrice').value = Number(p.price || 0).toFixed(3);
+      document.getElementById('prodStock').value = p.stock || 0;
+      document.getElementById('prodCategory').value = p.category || '';
+      document.getElementById('prodFormHeading').textContent = 'Edit Product: ' + p.name;
+      document.getElementById('prodSubmitBtn').textContent = 'Update Product';
+      document.getElementById('prodCancelEditBtn').style.display = 'inline-flex';
+      document.getElementById('prodName').focus();
+    }
+
+    function cancelProductEdit() {
+      document.getElementById('prodEditId').value = '';
+      document.getElementById('productForm').reset();
+      setProdUnitRows([]);
+      document.getElementById('prodNameAr').dataset.autoFilled = 'true';
+      document.getElementById('prodPrice').value = '0.000';
+      document.getElementById('prodFormHeading').textContent = 'Add Product or Transport Service';
+      document.getElementById('prodSubmitBtn').textContent = 'Save Product';
+      document.getElementById('prodCancelEditBtn').style.display = 'none';
+    }
+
+    function deleteProduct(id) {
+      if (document.getElementById('prodEditId').value === id) cancelProductEdit();
+      state.products = state.products.filter(function (p) { return p.id !== id; });
+      saveState();
+    }
+
+    function renderProductsTable() {
+      var q = (document.getElementById('productSearch').value || '').toLowerCase().trim();
+      var list = state.products.filter(function (p) {
+        return !q || p.name.toLowerCase().indexOf(q) !== -1 || (p.nameAr || '').indexOf(q) !== -1 || (p.category || '').toLowerCase().indexOf(q) !== -1;
+      });
+      document.getElementById('productsTableBody').innerHTML = list.map(function (p, idx) {
+        return '<tr>' +
+          '<td>' + (idx + 1) + '</td>' +
+          '<td><strong>' + escapeHtml(p.name) + '</strong></td>' +
+          '<td dir="rtl" style="font-weight:600;">' + escapeHtml(p.nameAr || '-') + '</td>' +
+          '<td>' + escapeHtml(p.category || '-') + '</td>' +
+          '<td>' + escapeHtml(unitSummary(p)) + '</td>' +
+          '<td class="num">' + Number(p.price).toFixed(3) + '</td>' +
+          '<td class="num">' + p.stock + '</td>' +
+          '<td>' +
+            '<button class="btn btn-warning btn-sm" onclick="editProduct(\'' + p.id + '\')">Edit</button> ' +
+            '<button class="btn btn-danger btn-sm" onclick="deleteProduct(\'' + p.id + '\')">Delete</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);">No products added yet.</td></tr>';
+    }
+
+    function findProductByName(val) {
+      var clean = (val || '').trim().toLowerCase();
+      if (!clean) return null;
+      return state.products.find(function (p) { return p.name.toLowerCase() === clean; }) || null;
+    }
+
+    /* ---------------- CUSTOMERS & VENDORS (With Existing Credit / Opening Balance + Edit) ---------------- */
+    function saveParty(e) {
+      e.preventDefault();
+      var editId = document.getElementById('partyEditId').value;
+      var name = document.getElementById('partyName').value.trim();
+      var role = document.getElementById('partyRole').value;
+      var phone = document.getElementById('partyPhone').value.trim();
+      var creditLimit = Number((parseFloat(document.getElementById('partyCreditLimit').value) || 0).toFixed(3));
+      var openingRec = Number((parseFloat(document.getElementById('partyOpeningRec').value) || 0).toFixed(3));
+      var openingPay = Number((parseFloat(document.getElementById('partyOpeningPay').value) || 0).toFixed(3));
+      var address = document.getElementById('partyAddress').value.trim();
+
+      if (editId) {
+        var existing = state.parties.find(function (p) { return p.id === editId; });
+        if (existing) {
+          var oldName = existing.name;
+          existing.name = name;
+          existing.role = role;
+          existing.phone = phone;
+          existing.creditLimit = creditLimit;
+          existing.openingRec = openingRec;
+          existing.openingPay = openingPay;
+          existing.address = address;
+          if (oldName && oldName !== name) {
+            state.invoices.forEach(function (inv) { if (inv.customer === oldName) inv.customer = name; });
+            state.quotes.forEach(function (q) { if (q.customer === oldName) q.customer = name; });
+            state.purchases.forEach(function (pur) { if (pur.vendor === oldName) pur.vendor = name; });
+            state.vouchers.forEach(function (v) { if (v.party === oldName) v.party = name; });
+          }
+        }
+        cancelPartyEdit();
+        showToast('Customer / Vendor updated.', 'success');
+      } else {
+        var ex = state.parties.find(function (p) { return p.name.toLowerCase() === name.toLowerCase(); });
+        if (ex) {
+          ex.role = role; ex.phone = phone; ex.creditLimit = creditLimit;
+          ex.openingRec = openingRec; ex.openingPay = openingPay; ex.address = address;
+        } else {
+          state.parties.push({
+            id: 'PTY-' + Date.now(), name: name, role: role, phone: phone,
+            creditLimit: creditLimit, openingRec: openingRec, openingPay: openingPay, address: address
+          });
+        }
+        document.getElementById('partyForm').reset();
+        document.getElementById('partyCreditLimit').value = '0.000';
+        document.getElementById('partyOpeningRec').value = '0.000';
+        document.getElementById('partyOpeningPay').value = '0.000';
+        showToast('Customer / Vendor saved with existing balance.', 'success');
+      }
+      saveState();
+    }
+
+    function editParty(id) {
+      var p = state.parties.find(function (x) { return x.id === id; });
+      if (!p) return;
+      document.getElementById('partyEditId').value = p.id;
+      document.getElementById('partyName').value = p.name;
+      document.getElementById('partyRole').value = p.role || 'Customer';
+      document.getElementById('partyPhone').value = p.phone || '';
+      document.getElementById('partyCreditLimit').value = Number(p.creditLimit || 0).toFixed(3);
+      document.getElementById('partyOpeningRec').value = Number(p.openingRec || 0).toFixed(3);
+      document.getElementById('partyOpeningPay').value = Number(p.openingPay || 0).toFixed(3);
+      document.getElementById('partyAddress').value = p.address || '';
+      document.getElementById('partyFormHeading').textContent = 'Edit Customer / Vendor: ' + p.name;
+      document.getElementById('partySubmitBtn').textContent = 'Update Party';
+      document.getElementById('partyCancelEditBtn').style.display = 'inline-flex';
+      document.getElementById('partyName').focus();
+    }
+
+    function cancelPartyEdit() {
+      document.getElementById('partyEditId').value = '';
+      document.getElementById('partyForm').reset();
+      document.getElementById('partyCreditLimit').value = '0.000';
+      document.getElementById('partyOpeningRec').value = '0.000';
+      document.getElementById('partyOpeningPay').value = '0.000';
+      document.getElementById('partyFormHeading').textContent = 'Add Customer or Vendor (With Existing Credit / Opening Balance)';
+      document.getElementById('partySubmitBtn').textContent = 'Save Customer / Vendor';
+      document.getElementById('partyCancelEditBtn').style.display = 'none';
+    }
+
+    function deleteParty(id) {
+      if (document.getElementById('partyEditId').value === id) cancelPartyEdit();
+      state.parties = state.parties.filter(function (p) { return p.id !== id; });
+      saveState();
+    }
+
+    function renderContactsTable() {
+      var q = (document.getElementById('partySearch').value || '').toLowerCase().trim();
+      var list = state.parties.filter(function (p) {
+        return !q || p.name.toLowerCase().indexOf(q) !== -1 || (p.phone || '').toLowerCase().indexOf(q) !== -1;
+      });
+      document.getElementById('contactsTableBody').innerHTML = list.map(function (p) {
+        var b = getPartyNetBalances(p.name);
+        return '<tr>' +
+          '<td><strong>' + escapeHtml(p.name) + '</strong></td>' +
+          '<td>' + escapeHtml(p.role) + '</td>' +
+          '<td>' + escapeHtml(p.phone || '-') + '</td>' +
+          '<td class="num">' + Number(p.creditLimit || 0).toFixed(3) + '</td>' +
+          '<td class="num">' + b.openRec.toFixed(3) + '</td>' +
+          '<td class="num"><strong>' + b.totalReceivable.toFixed(3) + '</strong></td>' +
+          '<td class="num">' + b.openPay.toFixed(3) + '</td>' +
+          '<td class="num"><strong>' + b.totalPayable.toFixed(3) + '</strong></td>' +
+          '<td>' +
+            '<button class="btn btn-warning btn-sm" onclick="editParty(\'' + p.id + '\')">Edit</button> ' +
+            '<button class="btn btn-danger btn-sm" onclick="deleteParty(\'' + p.id + '\')">Delete</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);">No customers or vendors added yet.</td></tr>';
+    }
+
+    /* ---------------- DETAILED RECEIVABLE & PAYABLE PANEL BY CUSTOMER OR VENDOR ---------------- */
+    var plMode = 'CUSTOMER';
+    var plSelectedPartyId = '';
+
+    function setPartyLedgerMode(mode) {
+      plMode = mode === 'VENDOR' ? 'VENDOR' : 'CUSTOMER';
+      plSelectedPartyId = '';
+      document.getElementById('plBtnCustomer').classList.toggle('active', plMode === 'CUSTOMER');
+      document.getElementById('plBtnVendor').classList.toggle('active', plMode === 'VENDOR');
+      renderPartyLedgerPanel();
+    }
+
+    function selectPartyLedgerRow(id) {
+      plSelectedPartyId = id;
+      renderPartyLedgerPanel();
+    }
+
+    function renderPartyLedgerPanel() {
+      var listEl = document.getElementById('plPartyList');
+      var rowsEl = document.getElementById('plDetailRowsBody');
+      if (!listEl || !rowsEl) return;
+
+      var q = ((document.getElementById('plSearchInput') && document.getElementById('plSearchInput').value) || '').toLowerCase().trim();
+      var roleFilter = plMode === 'VENDOR' ? 'VENDOR' : 'CUSTOMER';
+      var parties = getPartiesByRoleFilter(roleFilter).filter(function (p) {
+        return !q || p.name.toLowerCase().indexOf(q) !== -1 || (p.phone || '').toLowerCase().indexOf(q) !== -1;
+      });
+
+      var sumOpen = 0, sumBilled = 0, sumSettled = 0, sumNet = 0;
+
+      parties.forEach(function (p) {
+        var clean = p.name.toLowerCase();
+        var b = getPartyNetBalances(p.name);
+        if (plMode === 'CUSTOMER') {
+          var invTotal = state.invoices.filter(function (i) { return (i.customer || '').toLowerCase() === clean; }).reduce(function (s, i) { return s + Number(i.total || 0); }, 0);
+          var invPaid = state.invoices.filter(function (i) { return (i.customer || '').toLowerCase() === clean; }).reduce(function (s, i) { return s + Number(i.paid || 0); }, 0);
+          var rcvOpenAlloc = state.vouchers.filter(function (v) { return v.type === 'RECEIPT' && (v.party || '').toLowerCase() === clean; }).reduce(function (s, v) { return s + Number(v.unallocatedToOpening || 0); }, 0);
+          sumOpen += b.openRec;
+          sumBilled += invTotal;
+          sumSettled += (invPaid + rcvOpenAlloc);
+          sumNet += b.totalReceivable;
+        } else {
+          var billTotal = state.purchases.filter(function (pur) { return (pur.vendor || '').toLowerCase() === clean; }).reduce(function (s, pur) { return s + Number(pur.total || 0); }, 0);
+          var billPaid = state.purchases.filter(function (pur) { return (pur.vendor || '').toLowerCase() === clean; }).reduce(function (s, pur) { return s + Number(pur.paid || 0); }, 0);
+          var payOpenAlloc = state.vouchers.filter(function (v) { return v.type === 'PAYMENT' && (v.party || '').toLowerCase() === clean; }).reduce(function (s, v) { return s + Number(v.unallocatedToOpening || 0); }, 0);
+          sumOpen += b.openPay;
+          sumBilled += billTotal;
+          sumSettled += (billPaid + payOpenAlloc);
+          sumNet += b.totalPayable;
+        }
+      });
+
+      document.getElementById('plSumOpenLbl').textContent = plMode === 'CUSTOMER' ? 'Opening Customer Due' : 'Opening Vendor Credit';
+      document.getElementById('plSumBilledLbl').textContent = plMode === 'CUSTOMER' ? 'Total Invoiced' : 'Total Vendor Bills';
+      document.getElementById('plSumSettledLbl').textContent = plMode === 'CUSTOMER' ? 'Total Received' : 'Total Paid';
+      document.getElementById('plSumNetLbl').textContent = plMode === 'CUSTOMER' ? 'Net Receivable Due' : 'Net Payable Due';
+
+      document.getElementById('plSumOpen').textContent = fmtKwd(sumOpen);
+      document.getElementById('plSumBilled').textContent = fmtKwd(sumBilled);
+      document.getElementById('plSumSettled').textContent = fmtKwd(sumSettled);
+      document.getElementById('plSumNet').textContent = fmtKwd(sumNet);
+
+      document.getElementById('plColDebit').textContent = plMode === 'CUSTOMER' ? 'Invoice (+)' : 'Vendor Bill (+)';
+      document.getElementById('plColCredit').textContent = plMode === 'CUSTOMER' ? 'Received / CN (-)' : 'Paid / DN (-)';
+
+      if (!parties.length) {
+        listEl.innerHTML = '<div style="padding:16px; text-align:center; color:var(--muted); font-size:13px;">No ' + (plMode === 'CUSTOMER' ? 'customers' : 'vendors') + ' found.</div>';
+        document.getElementById('plDetailName').textContent = 'No Party Selected';
+        document.getElementById('plDetailMeta').textContent = 'Add a party in Customers & Vendors first.';
+        document.getElementById('plDetailNetDue').textContent = '0.000 KWD';
+        rowsEl.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted);">No ledger rows to display.</td></tr>';
+        return;
+      }
+
+      if (!plSelectedPartyId || !parties.some(function (p) { return p.id === plSelectedPartyId; })) {
+        plSelectedPartyId = parties[0].id;
+      }
+
+      listEl.innerHTML = parties.map(function (p) {
+        var b = getPartyNetBalances(p.name);
+        var dueVal = plMode === 'CUSTOMER' ? b.totalReceivable : b.totalPayable;
+        var selCls = p.id === plSelectedPartyId ? 'selected' : '';
+        return '<div class="party-pick-row ' + selCls + '" onclick="selectPartyLedgerRow(\'' + p.id + '\')">' +
+          '<div>' +
+            '<div style="font-weight:700; font-size:13px;">' + escapeHtml(p.name) + '</div>' +
+            '<div style="font-size:11px; color:var(--muted);">' + escapeHtml(p.phone || p.address || p.role) + '</div>' +
+          '</div>' +
+          '<div style="text-align:right; font-weight:800; font-size:13px; color:' + (dueVal > 0 ? 'var(--danger)' : 'var(--success)') + ';">' +
+            dueVal.toFixed(3) + ' KWD' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      var activeParty = parties.find(function (p) { return p.id === plSelectedPartyId; });
+      if (!activeParty) return;
+
+      var pClean = activeParty.name.toLowerCase();
+      var pBals = getPartyNetBalances(activeParty.name);
+      var activeDue = plMode === 'CUSTOMER' ? pBals.totalReceivable : pBals.totalPayable;
+
+      document.getElementById('plDetailName').textContent = activeParty.name + ' (' + activeParty.role + ')';
+      document.getElementById('plDetailMeta').textContent =
+        [activeParty.phone ? ('Tel: ' + activeParty.phone) : '', activeParty.address || '', 'Credit Limit: ' + Number(activeParty.creditLimit || 0).toFixed(3) + ' KWD']
+          .filter(Boolean).join(' • ');
+      document.getElementById('plDetailNetDue').textContent = fmtKwd(activeDue);
+
+      var entries = [];
+      if (plMode === 'CUSTOMER') {
+        if (Number(activeParty.openingRec || 0) > 0) {
+          entries.push({
+            sortKey: '0000-00-00',
+            date: 'Opening',
+            ref: 'OPEN-BAL',
+            desc: 'Existing Opening Receivable Balance',
+            debit: Number(activeParty.openingRec || 0),
+            credit: 0,
+            invId: '',
+            delAction: "clearOpeningBalance('" + activeParty.id + "','openingRec')"
+          });
+        }
+        state.invoices.filter(function (i) { return (i.customer || '').toLowerCase() === pClean; }).forEach(function (inv) {
+          entries.push({
+            sortKey: inv.date || '',
+            date: inv.date,
+            ref: 'INV #' + inv.number,
+            desc: 'Sales Invoice (' + inv.mode + ') • Total: ' + Number(inv.total).toFixed(3),
+            debit: Number(inv.total || 0),
+            credit: 0,
+            invId: inv.id,
+            delAction: "deleteInvoice('" + inv.id + "')"
+          });
+        });
+        state.vouchers.filter(function (v) { return v.type === 'RECEIPT' && (v.party || '').toLowerCase() === pClean; }).forEach(function (v) {
+          entries.push({
+            sortKey: v.date || '',
+            date: v.date,
+            ref: v.number,
+            desc: 'Receipt (' + v.account + ')' + (v.notes ? ' • ' + v.notes : ''),
+            debit: 0,
+            credit: Number(v.amount || 0),
+            invId: '',
+            delAction: "deleteVoucher('" + v.id + "')"
+          });
+        });
+        state.returns.filter(function (r) { return r.type === 'SALES_RETURN' && (r.party || '').toLowerCase() === pClean; }).forEach(function (ret) {
+          entries.push({
+            sortKey: ret.date || '',
+            date: ret.date,
+            ref: ret.number,
+            desc: 'Sales Return (CN)' + (ret.reason ? ' • ' + ret.reason : ''),
+            debit: 0,
+            credit: Number(ret.amount || 0),
+            invId: '',
+            delAction: "deleteReturn('" + ret.id + "')"
+          });
+        });
+      } else {
+        if (Number(activeParty.openingPay || 0) > 0) {
+          entries.push({
+            sortKey: '0000-00-00',
+            date: 'Opening',
+            ref: 'OPEN-PAY',
+            desc: 'Existing Opening Payable Credit',
+            debit: Number(activeParty.openingPay || 0),
+            credit: 0,
+            invId: '',
+            delAction: "clearOpeningBalance('" + activeParty.id + "','openingPay')"
+          });
+        }
+        state.purchases.filter(function (b) { return (b.vendor || '').toLowerCase() === pClean; }).forEach(function (bill) {
+          entries.push({
+            sortKey: bill.date || '',
+            date: bill.date,
+            ref: 'BILL #' + bill.number,
+            desc: bill.desc || 'Vendor Bill',
+            debit: Number(bill.total || 0),
+            credit: 0,
+            invId: '',
+            delAction: "deletePurchase('" + bill.id + "')"
+          });
+        });
+        state.vouchers.filter(function (v) { return v.type === 'PAYMENT' && (v.party || '').toLowerCase() === pClean; }).forEach(function (v) {
+          entries.push({
+            sortKey: v.date || '',
+            date: v.date,
+            ref: v.number,
+            desc: 'Payment (' + v.account + ')' + (v.notes ? ' • ' + v.notes : ''),
+            debit: 0,
+            credit: Number(v.amount || 0),
+            invId: '',
+            delAction: "deleteVoucher('" + v.id + "')"
+          });
+        });
+        state.returns.filter(function (r) { return r.type === 'PURCHASE_RETURN' && (r.party || '').toLowerCase() === pClean; }).forEach(function (ret) {
+          entries.push({
+            sortKey: ret.date || '',
+            date: ret.date,
+            ref: ret.number,
+            desc: 'Purchase Return (DN)' + (ret.reason ? ' • ' + ret.reason : ''),
+            debit: 0,
+            credit: Number(ret.amount || 0),
+            invId: '',
+            delAction: "deleteReturn('" + ret.id + "')"
+          });
+        });
+      }
+
+      entries.sort(function (a, b) { return String(a.sortKey).localeCompare(String(b.sortKey)); });
+
+      if (!entries.length) {
+        rowsEl.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted);">No transactions recorded for ' + escapeHtml(activeParty.name) + '.</td></tr>';
+        return;
+      }
+
+      var running = 0;
+            rowsEl.innerHTML = entries.map(function (row) {
+        running = Number((running + Number(row.debit || 0) - Number(row.credit || 0)).toFixed(3));
+        var btns = [];
+        if (row.invId) {
+          btns.push('<button class="btn btn-outline btn-sm" onclick="openDocumentPreview(\'INVOICE\',\'' + row.invId + '\',\'A4\')">A4 / PDF</button>');
+        }
+        if (row.delAction) {
+          btns.push('<button class="btn btn-danger btn-sm" onclick="' + row.delAction + '">Delete</button>');
+        }
+        var actBtn = btns.length ? btns.join(' ') : '-';
+        return '<tr>' +
+          '<td>' + escapeHtml(row.date) + '</td>' +
+          '<td><strong>' + escapeHtml(row.ref) + '</strong></td>' +
+          '<td>' + escapeHtml(row.desc) + '</td>' +
+          '<td class="num">' + (Number(row.debit || 0) > 0 ? Number(row.debit).toFixed(3) : '0.000') + '</td>' +
+          '<td class="num">' + (Number(row.credit || 0) > 0 ? Number(row.credit).toFixed(3) : '0.000') + '</td>' +
+          '<td class="num"><strong>' + running.toFixed(3) + '</strong></td>' +
+          '<td>' + actBtn + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    /* ---------------- RECEIPTS & PAYMENTS VOUCHERS ---------------- */
+    function saveVoucher(e) {
+      e.preventDefault();
+      var type = document.getElementById('vchType').value; // RECEIPT or PAYMENT
+      var date = document.getElementById('vchDate').value;
+      var partyInput = document.getElementById('vchParty').value.trim();
+      var account = document.getElementById('vchAccount').value;
+      var amount = Number((parseFloat(document.getElementById('vchAmount').value) || 0).toFixed(3));
+      var notes = document.getElementById('vchNotes').value.trim();
+
+      var validParty = state.parties.find(function (p) { return p.name.toLowerCase() === partyInput.toLowerCase(); });
+      if (!validParty) {
+        showToast('Please select a valid registered Customer or Vendor from the dropdown.', 'error');
+        return;
+      }
+
+      var remaining = amount;
+      if (type === 'RECEIPT') {
+        // Settle oldest unpaid/partial invoices for this customer first
+        var custInvoices = state.invoices
+          .filter(function (i) { return i.customer.toLowerCase() === validParty.name.toLowerCase() && Number(i.balance) > 0; })
+          .reverse();
+        custInvoices.forEach(function (inv) {
+          if (remaining <= 0) return;
+          var apply = Math.min(remaining, Number(inv.balance));
+          inv.paid = Number((Number(inv.paid) + apply).toFixed(3));
+          inv.balance = Number((Number(inv.total) - inv.paid).toFixed(3));
+          inv.status = inv.balance <= 0.0001 ? 'PAID' : 'PARTIAL';
+          remaining = Number((remaining - apply).toFixed(3));
+        });
+      } else {
+        // Settle oldest unpaid vendor bills first
+        var venBills = state.purchases
+          .filter(function (b) { return b.vendor.toLowerCase() === validParty.name.toLowerCase() && Number(b.balance) > 0; })
+          .reverse();
+        venBills.forEach(function (bill) {
+          if (remaining <= 0) return;
+          var apply = Math.min(remaining, Number(bill.balance));
+          bill.paid = Number((Number(bill.paid) + apply).toFixed(3));
+          bill.balance = Number((Number(bill.total) - bill.paid).toFixed(3));
+          bill.status = bill.balance <= 0.0001 ? 'PAID' : 'UNPAID';
+          remaining = Number((remaining - apply).toFixed(3));
+        });
+      }
+
+      var vchNo = (type === 'RECEIPT' ? 'RCV-' : 'PAY-') + state.settings.nextVoucherNo;
+      state.settings.nextVoucherNo += 1;
+
+      state.vouchers.unshift({
+        id: 'VCH-' + Date.now(),
+        number: vchNo,
+        type: type,
+        date: date,
+        party: validParty.name,
+        account: account,
+        amount: amount,
+        unallocatedToOpening: remaining,
+        notes: notes
+      });
+
+      state.bankTx.unshift({
+        id: 'BTX-' + Date.now(),
+        date: date,
+        account: account,
+        direction: type === 'RECEIPT' ? 'IN' : 'OUT',
+        description: (type === 'RECEIPT' ? 'Receipt ' : 'Payment ') + vchNo + ' - ' + validParty.name + (notes ? ' (' + notes + ')' : ''),
+        amount: amount,
+        cleared: true
+      });
+
+      saveState();
+      document.getElementById('voucherForm').reset();
+      initDefaults();
+      updateVoucherPartyBalanceLabel();
+      showToast((type === 'RECEIPT' ? 'Receipt ' : 'Payment ') + vchNo + ' recorded (' + fmtKwd(amount) + ').', 'success');
+    }
+
+    function deleteVoucher(id) {
+      var v = state.vouchers.find(function (x) { return x.id === id; });
+      if (!v) return;
+      state.bankTx = state.bankTx.filter(function (tx) {
+        return tx.description.indexOf(v.number) === -1;
+      });
+      state.vouchers = state.vouchers.filter(function (x) { return x.id !== id; });
+      saveState();
+      showToast('Voucher ' + v.number + ' deleted.', 'success');
+    }
+
+    function deleteReturn(id) {
+      var r = state.returns.find(function (x) { return x.id === id; });
+      if (!r) return;
+      state.returns = state.returns.filter(function (x) { return x.id !== id; });
+      saveState();
+      showToast('Return ' + r.number + ' deleted.', 'success');
+    }
+
+    function clearOpeningBalance(partyId, field) {
+      var p = state.parties.find(function (x) { return x.id === partyId; });
+      if (!p) return;
+      p[field] = 0;
+      saveState();
+      showToast('Opening balance cleared for ' + p.name + '.', 'success');
+    }
+
+    /* ---------------- NUMBER TO KWD & FILS WORDS ---------------- */
+    function numberToEnglishWords(n) {
+      var ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+        'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+      var tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+      function convertChunk(num) {
+        var out = '';
+        if (num >= 100) { out += ones[Math.floor(num / 100)] + ' Hundred '; num %= 100; }
+        if (num >= 20) { out += tens[Math.floor(num / 10)] + ' '; num %= 10; }
+        if (num > 0) { out += ones[num] + ' '; }
+        return out.trim();
+      }
+      if (n === 0) return 'Zero';
+      var parts = [];
+      if (n >= 1000000) { parts.push(convertChunk(Math.floor(n / 1000000)) + ' Million'); n %= 1000000; }
+      if (n >= 1000) { parts.push(convertChunk(Math.floor(n / 1000)) + ' Thousand'); n %= 1000; }
+      if (n > 0) parts.push(convertChunk(n));
+      return parts.join(' ').trim();
+    }
+
+    function kwdToWords(amount) {
+      var val = Number(amount || 0);
+      var dinars = Math.floor(val + 1e-9);
+      var fils = Math.round((val - dinars) * 1000);
+      if (fils === 1000) { dinars += 1; fils = 0; }
+      var en = numberToEnglishWords(dinars) + ' Kuwaiti Dinar';
+      if (fils > 0) en += ' ' + numberToEnglishWords(fils) + ' Fils';
+      en += ' Only';
+      var ar = 'فقط ' + dinars + ' دينار كويتي' + (fils > 0 ? ' و ' + fils + ' فلس' : '') + ' لا غير';
+      return { en: en, ar: ar };
+    }
+
+    /* ---------------- INVOICE LINE ITEMS ---------------- */
+    function buildProductSelectOptions(selectedName) {
+      var opts = '<option value="">-- Select Registered Product --</option>';
+      state.products.forEach(function (p) {
+        var sel = (selectedName && p.name.toLowerCase() === selectedName.toLowerCase()) ? ' selected' : '';
+        var label = p.name + (p.nameAr ? (' / ' + p.nameAr) : '') + ' (' + Number(p.price).toFixed(3) + ' KWD / ' + p.unit + ')';
+        opts += '<option value="' + escapeHtml(p.name) + '"' + sel + '>' + escapeHtml(label) + '</option>';
+      });
+      return opts;
+    }
+
+    function addLineItem(desc, qty, rate, unit) {
+      var container = document.getElementById('lineItemsContainer');
+      var row = document.createElement('div');
+      row.className = 'line-row';
+      row.innerHTML =
+        '<select class="item-desc" onchange="onLineItemSelect(this)" required>' + buildProductSelectOptions(desc || '') + '</select>' +
+        '<select class="item-unit" onchange="onUnitChange(this)">' + buildUnitOptions(findProductByName(desc || ''), unit || 'TRIP') + '</select>' +
+        '<input type="number" step="any" min="0.01" class="item-qty" placeholder="Qty" value="' + (qty || 1) + '" oninput="recalcInvoiceModal()" required />' +
+        '<input type="number" step="0.001" min="0" class="item-rate" placeholder="Price" value="' + Number(rate || 0).toFixed(3) + '" oninput="recalcInvoiceModal()" required />' +
+        '<input type="text" class="item-total" readonly value="0.000" style="background:#e2e8f0; font-weight:700; text-align:right;" />' +
+        '<button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove(); recalcInvoiceModal();">✕</button>';
+      container.appendChild(row);
+      recalcInvoiceModal();
+    }
+
+    function onLineItemSelect(selectEl) {
+      var row = selectEl.closest('.line-row');
+      var prod = findProductByName(selectEl.value);
+      if (prod && row) {
+        row.querySelector('.item-unit').innerHTML = buildUnitOptions(prod, prod.unit);
+        row.querySelector('.item-rate').value = unitPrice(prod, prod.unit).toFixed(3);
+      } else if (row) {
+        row.querySelector('.item-unit').innerHTML = buildUnitOptions(null, 'PCS');
+        row.querySelector('.item-rate').value = '0.000';
+      }
+      recalcInvoiceModal();
+    }
+
+    function recalcInvoiceModal() {
+      var grand = 0;
+      document.querySelectorAll('#lineItemsContainer .line-row').forEach(function (row) {
+        var q = parseFloat(row.querySelector('.item-qty').value) || 0;
+        var r = parseFloat(row.querySelector('.item-rate').value) || 0;
+        var tot = q * r;
+        row.querySelector('.item-total').value = tot.toFixed(3);
+        grand += tot;
+      });
+      document.getElementById('invLiveTotal').textContent = grand.toFixed(3);
+    }
+
+    function openNewInvoiceModal() {
+      if (!getPartiesByRoleFilter('CUSTOMER').length) {
+        showToast('Rule: Add at least one Customer in "Customers & Vendors" first.', 'error');
+        switchTab('contacts');
+        return;
+      }
+      if (!state.products.length) {
+        showToast('Rule: Add at least one Product in "Products & Services" first.', 'error');
+        switchTab('products');
+        return;
+      }
+      document.getElementById('invoiceForm').reset();
+      document.getElementById('invEditId').value = '';
+      document.getElementById('invModalTitle').textContent = 'Create New Sales Invoice';
+      document.getElementById('invSubmitBtn').textContent = 'Save & Open Print / A4 PDF';
+      document.getElementById('invNumber').value = String(state.settings.nextInvoiceNo);
+      document.getElementById('invDate').value = todayStr();
+      document.getElementById('invPaidNow').value = '0.000';
+      document.getElementById('customerDropdownWindow').classList.remove('open');
+      document.getElementById('lineItemsContainer').innerHTML = '';
+      addLineItem('', 1, 0, 'TRIP');
+      openModal('invoiceModal');
+    }
+
+    function editInvoice(id) {
+      var inv = state.invoices.find(function (x) { return x.id === id; });
+      if (!inv) return;
+      document.getElementById('invoiceForm').reset();
+      document.getElementById('invEditId').value = inv.id;
+      document.getElementById('invModalTitle').textContent = 'Edit Sales Invoice #' + inv.number;
+      document.getElementById('invSubmitBtn').textContent = 'Update Invoice & Preview';
+      document.getElementById('invNumber').value = inv.number;
+      document.getElementById('invDate').value = inv.date;
+      document.getElementById('invMode').value = inv.mode || 'CASH';
+      document.getElementById('invCustomer').value = inv.customer || '';
+      document.getElementById('invSalesman').value = inv.salesman || '';
+      document.getElementById('invPaidNow').value = Number(inv.paid || 0).toFixed(3);
+      document.getElementById('invLpoNo').value = inv.lpoNo || '';
+      document.getElementById('invQuotationNo').value = inv.quotationNo || '';
+      document.getElementById('invProformaNo').value = inv.proformaNo || '';
+      document.getElementById('customerDropdownWindow').classList.remove('open');
+      document.getElementById('lineItemsContainer').innerHTML = '';
+
+      if (inv.items && inv.items.length) {
+        inv.items.forEach(function (it) {
+          addLineItem(it.desc, it.qty, it.rate, it.unit || 'TRIP');
+        });
+      } else {
+        addLineItem('', 1, 0, 'TRIP');
+      }
+      recalcInvoiceModal();
+      openModal('invoiceModal');
+    }
+
+    function recordItem(desc) {
+      var clean = (desc || '').trim();
+      if (!clean) return;
+      if (!state.itemsHistory.some(function (i) { return i.toLowerCase() === clean.toLowerCase(); })) {
+        state.itemsHistory.push(clean);
+      }
+    }
+
+    function saveInvoice(e) {
+      e.preventDefault();
+      var editId = document.getElementById('invEditId').value;
+      var invNumber = document.getElementById('invNumber').value.trim();
+      var date = document.getElementById('invDate').value;
+      var mode = document.getElementById('invMode').value;
+      var customerInput = document.getElementById('invCustomer').value.trim();
+      var salesman = document.getElementById('invSalesman').value.trim();
+      var lpoNo = document.getElementById('invLpoNo').value.trim();
+      var quotationNo = document.getElementById('invQuotationNo').value.trim();
+      var proformaNo = document.getElementById('invProformaNo').value.trim();
+      var paidInputVal = parseFloat(document.getElementById('invPaidNow').value);
+      var paidNow = isNaN(paidInputVal) ? 0 : paidInputVal;
+
+      var validCustomer = getPartiesByRoleFilter('CUSTOMER').find(function (p) {
+        return p.name.toLowerCase() === customerInput.toLowerCase();
+      });
+      if (!validCustomer) {
+        showToast('Rule Violation: "' + customerInput + '" is not a registered Customer.', 'error');
+        openPartyDropdown('invCustomer', 'customerDropdownWindow', 'CUSTOMER');
+        return;
+      }
+      var customer = validCustomer.name;
+
+      // If editing an existing invoice, restore its previous stock deductions first
+      var oldInv = editId ? state.invoices.find(function (x) { return x.id === editId; }) : null;
+      if (oldInv && Array.isArray(oldInv.items)) {
+        oldInv.items.forEach(function (oldIt) {
+          var pOld = findProductByName(oldIt.desc);
+          if (pOld && typeof pOld.stock === 'number') {
+            pOld.stock = Number((pOld.stock + stockQty(oldIt.desc, oldIt.unit, oldIt.qty)).toFixed(2));
+          }
+        });
+      }
+
+      var items = [];
+      var total = 0;
+      var invalidProductFound = false;
+
+      document.querySelectorAll('#lineItemsContainer .line-row').forEach(function (row) {
+        var desc = row.querySelector('.item-desc').value.trim();
+        var unit = row.querySelector('.item-unit').value.trim() || 'TRIP';
+        var qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+        var rate = parseFloat(row.querySelector('.item-rate').value) || 0;
+        var amount = Number((qty * rate).toFixed(3));
+        if (desc) {
+          var validProd = findProductByName(desc);
+          if (!validProd) { invalidProductFound = true; return; }
+          items.push({ desc: validProd.name, descAr: validProd.nameAr || '', unit: unit, qty: qty, rate: rate, amount: amount });
+          total = Number((total + amount).toFixed(3));
+          if (typeof validProd.stock === 'number') {
+            validProd.stock = Number((validProd.stock - stockQty(validProd.name, unit, qty)).toFixed(2));
+          }
+        }
+      });
+
+      if (invalidProductFound || !items.length) {
+        // Re-deduct old stock if validation failed during edit
+        if (oldInv && Array.isArray(oldInv.items)) {
+          oldInv.items.forEach(function (oldIt) {
+            var pOld = findProductByName(oldIt.desc);
+            if (pOld && typeof pOld.stock === 'number') {
+              pOld.stock = Number((pOld.stock - stockQty(oldIt.desc, oldIt.unit, oldIt.qty)).toFixed(2));
+            }
+          });
+        }
+        showToast('Rule Violation: Only registered Products can be invoiced.', 'error');
+        return;
+      }
+
+      if (!editId && mode !== 'CREDIT' && paidNow === 0) paidNow = total;
+      paidNow = Number(Math.max(0, Math.min(paidNow, total)).toFixed(3));
+      var balance = Number((total - paidNow).toFixed(3));
+      var status = balance <= 0.0001 ? 'PAID' : (paidNow > 0 ? 'PARTIAL' : 'UNPAID');
+
+      var targetId = oldInv ? oldInv.id : ('INV-' + Date.now());
+      var invObj = {
+        id: targetId, number: invNumber, date: date, mode: mode,
+        customer: customer, salesman: salesman, lpoNo: lpoNo, quotationNo: quotationNo, proformaNo: proformaNo,
+        items: items, total: total, paid: paidNow, balance: balance, status: status
+      };
+
+      if (oldInv) {
+        var idx = state.invoices.findIndex(function (x) { return x.id === oldInv.id; });
+        if (idx >= 0) state.invoices[idx] = invObj;
+        // Remove previous direct bankTx linked to this invoice and re-log updated paid amount
+        state.bankTx = state.bankTx.filter(function (tx) {
+          return tx.invId !== oldInv.id && tx.description !== ('Invoice #' + oldInv.number + ' - ' + oldInv.customer);
+        });
+      } else {
+        state.invoices.unshift(invObj);
+        var numVal = parseInt(invNumber.replace(/\D+/g, ''), 10);
+        if (!isNaN(numVal) && numVal >= state.settings.nextInvoiceNo) state.settings.nextInvoiceNo = numVal + 1;
+      }
+
+      if (paidNow > 0) {
+        var acc = mode === 'KNET' ? 'KNET' : (mode === 'BANK' ? 'BANK' : 'CASH');
+        state.bankTx.unshift({
+          id: 'BTX-' + Date.now(), invId: targetId, date: date, account: acc, direction: 'IN',
+          description: 'Invoice #' + invNumber + ' - ' + customer, amount: paidNow, cleared: true
+        });
+      }
+
+      saveState();
+      closeModal('invoiceModal');
+      showToast('Invoice #' + invNumber + (oldInv ? ' updated.' : ' saved.'), 'success');
+      openDocumentPreview('INVOICE', invObj.id, state.settings.defaultPrintSize || 'A4');
+    }
+
+    function deleteInvoice(id) {
+      var inv = state.invoices.find(function (x) { return x.id === id; });
+      if (!inv) return;
+      if (Array.isArray(inv.items)) {
+        inv.items.forEach(function (it) {
+          var p = findProductByName(it.desc);
+          if (p && typeof p.stock === 'number') {
+            p.stock = Number((p.stock + stockQty(it.desc, it.unit, it.qty)).toFixed(2));
+          }
+        });
+      }
+      state.bankTx = state.bankTx.filter(function (tx) {
+        return tx.invId !== inv.id && tx.description !== ('Invoice #' + inv.number + ' - ' + inv.customer);
+      });
+      if (document.getElementById('invEditId') && document.getElementById('invEditId').value === id) {
+        document.getElementById('invEditId').value = '';
+        closeModal('invoiceModal');
+      }
+      state.invoices = state.invoices.filter(function (x) { return x && x.id !== id; });
+      saveState();
+      showToast('Invoice #' + inv.number + ' deleted.', 'success');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, function (m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
+    }
+
+    function getCustomerPhone(customerName) {
+      var p = state.parties.find(function (x) { return x.name.toLowerCase() === (customerName || '').toLowerCase(); });
+      return p ? (p.phone || '') : '';
+    }
+
+    /* ---------------- MULTI-SIZE PRINT & REAL A4 PDF GENERATOR ---------------- */
+    function openDocumentPreview(docType, docId, forceSize) {
+      var doc = docType === 'QUOTE'
+        ? state.quotes.find(function (x) { return x.id === docId; })
+        : state.invoices.find(function (x) { return x.id === docId; });
+      if (!doc) return;
+
+      currentPreviewDoc = { type: docType, data: doc };
+      currentPrintFormat = forceSize || state.settings.defaultPrintSize || 'A4';
+      document.getElementById('printFormatSelect').value = currentPrintFormat;
+      document.getElementById('printModalHeading').textContent =
+        (docType === 'QUOTE' ? 'Quotation #' : 'Invoice #') + doc.number + ' — Print & A4 PDF Share';
+
+      renderPreviewSheet();
+      openModal('printModal');
+    }
+
+    function changePrintFormat(fmt) {
+      currentPrintFormat = fmt;
+      renderPreviewSheet();
+    }
+
+    function applyPageCssRule(fmt) {
+      var ruleEl = document.getElementById('dynamicPageRule');
+      if (!ruleEl) return;
+      if (fmt === 'A5') ruleEl.textContent = '@page { size: A5 portrait; margin: 6mm; }';
+      else if (fmt === '80MM') ruleEl.textContent = '@page { size: 80mm auto; margin: 2mm; }';
+      else if (fmt === '58MM') ruleEl.textContent = '@page { size: 58mm auto; margin: 2mm; }';
+      else ruleEl.textContent = '@page { size: A4 portrait; margin: 8mm; }';
+    }
+
+    function renderPreviewSheet() {
+      if (!currentPreviewDoc) return;
+      var isQuote = currentPreviewDoc.type === 'QUOTE';
+      var doc = currentPreviewDoc.data;
+      var s = state.settings;
+      var fmt = currentPrintFormat;
+      applyPageCssRule(fmt);
+
+      var items = isQuote
+        ? [{ desc: doc.desc, descAr: doc.descAr || '', unit: doc.unit || 'TRIP', qty: doc.qty, rate: doc.rate, amount: doc.amount }]
+        : doc.items;
+      var totalVal = Number(isQuote ? doc.amount : doc.total);
+      var words = kwdToWords(totalVal);
+      var custPhone = getCustomerPhone(doc.customer);
+      var custDisplay = custPhone && doc.customer.indexOf(custPhone) === -1 ? (doc.customer + ', ' + custPhone) : doc.customer;
+
+      if (fmt === '80MM' || fmt === '58MM') {
+        var sizeCls = fmt === '58MM' ? 'size-58mm' : 'size-80mm';
+        var titleText = isQuote ? 'QUOTATION / عرض سعر' : (doc.mode === 'CREDIT' ? 'CREDIT INVOICE' : 'CASH INVOICE');
+        var tRows = items.map(function (it, idx) {
+          var prodRef = findProductByName(it.desc);
+          var arText = it.descAr || (prodRef ? prodRef.nameAr : '');
+          return '<div style="border-bottom:1px dotted #999; padding:3px 0;">' +
+            '<div><strong>' + (idx + 1) + '. ' + escapeHtml(it.desc) + '</strong></div>' +
+            (arText ? '<div dir="rtl" style="font-size:11px;">' + escapeHtml(arText) + '</div>' : '') +
+            '<div style="display:flex; justify-content:space-between;">' +
+              '<span>' + it.qty + ' ' + escapeHtml(it.unit || '') + ' x ' + Number(it.rate).toFixed(3) + '</span>' +
+              '<span><strong>' + Number(it.amount).toFixed(3) + '</strong></span>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        document.getElementById('printableArea').innerHTML =
+          '<div class="thermal-sheet ' + sizeCls + '">' +
+            '<div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">' +
+              '<div style="font-weight:bold; font-size:13px;">' + escapeHtml(s.companyEn) + '</div>' +
+              '<div style="font-weight:bold;">' + escapeHtml(s.companyAr) + '</div>' +
+              '<div>Tel: ' + escapeHtml(s.phones) + '</div>' +
+              '<div style="margin-top:4px; font-weight:bold; text-decoration:underline;">' + titleText + '</div>' +
+            '</div>' +
+            '<div><strong>No:</strong> ' + escapeHtml(doc.number) + '</div>' +
+            '<div><strong>Date:</strong> ' + escapeHtml(doc.date) + '</div>' +
+            '<div><strong>Customer:</strong> ' + escapeHtml(custDisplay) + '</div>' +
+            (doc.salesman ? '<div><strong>Salesman:</strong> ' + escapeHtml(doc.salesman) + '</div>' : '') +
+            '<div style="border-top:1px dashed #000; margin-top:6px; padding-top:4px;">' + tRows + '</div>' +
+            '<div style="margin-top:6px; text-align:right; font-weight:bold; font-size:13px;">TOTAL: ' + fmtKwd(totalVal) + '</div>' +
+            (!isQuote ? '<div style="text-align:right;">Paid: ' + fmtKwd(doc.paid) + ' | Due: ' + fmtKwd(doc.balance) + '</div>' : '') +
+            '<div style="margin-top:6px; font-size:10px; text-align:center; border-top:1px dashed #000; padding-top:6px;">' +
+              escapeHtml(words.en) + '<br>Thank You / شكراً لتعاملكم معنا' +
+            '</div>' +
+          '</div>';
+        return;
+      }
+
+      var sheetSizeCls = fmt === 'A5' ? 'size-a5' : 'size-a4';
+      var outBal = isQuote ? 0 : getPartyNetBalances(doc.customer).totalReceivable;
+      var cashEn = s.cashInvTitleEn || 'CASH INVOICE';
+      var cashAr = s.cashInvTitleAr || 'الفاتورة النقدية';
+      var credEn = s.creditInvTitleEn || 'CREDIT INVOICE';
+      var credAr = s.creditInvTitleAr || 'الفاتورة الآجلة';
+      var typeTitleEn = isQuote ? 'QUOTATION / ESTIMATE' : (doc.mode === 'CREDIT' ? credEn : (doc.mode === 'KNET' ? 'KNET INVOICE' : cashEn));
+      var typeTitleAr = isQuote ? 'عرض سعر / تسعيرة' : (doc.mode === 'CREDIT' ? credAr : cashAr);
+      var noLabelEn = isQuote ? 'Quotation No' : 'Invoice No';
+      var noLabelAr = isQuote ? 'رقم عرض السعر' : 'رقم الفاتورة';
+
+      var rows = items.map(function (it, i) {
+        var prodRef = findProductByName(it.desc);
+        var arText = it.descAr || (prodRef ? prodRef.nameAr : '');
+        var bilingualDesc = arText
+          ? '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span>' + escapeHtml(it.desc) + '</span><span dir="rtl" style="font-weight:600;">' + escapeHtml(arText) + '</span></div>'
+          : escapeHtml(it.desc);
+        return '<tr>' +
+          '<td style="text-align:center;">' + (i + 1) + '</td>' +
+          '<td>' + bilingualDesc + '</td>' +
+          '<td style="text-align:center;">' + escapeHtml(it.unit || 'PCS') + '</td>' +
+          '<td style="text-align:center;">' + it.qty + '</td>' +
+          '<td class="num">' + Number(it.rate).toFixed(3) + '</td>' +
+          '<td class="num"><strong>' + Number(it.amount).toFixed(3) + '</strong></td>' +
+        '</tr>';
+      }).join('');
+
+      var termsEnHtml = escapeHtml(s.termsEn || '').replace(/\n/g, '<br>');
+      var termsArHtml = escapeHtml(s.termsAr || '').replace(/\n/g, '<br>');
+
+      document.getElementById('printableArea').innerHTML =
+        '<div class="inv-sheet ' + sheetSizeCls + '">' +
+          '<div class="mp-header">' +
+            '<div class="mp-ar-title">' + escapeHtml(s.companyAr) + '</div>' +
+            '<div class="mp-en-title">' + escapeHtml(s.companyEn) + '</div>' +
+            '<div class="mp-tagline">' + escapeHtml(s.taglineEn) + '</div>' +
+          '</div>' +
+
+          '<div class="mp-doc-type">' + typeTitleEn + ' &nbsp;&nbsp; ' + typeTitleAr + '</div>' +
+
+          '<div class="mp-meta-grid">' +
+            '<div class="mp-meta-box">' +
+              '<div class="mp-meta-row"><span>Date</span><span style="text-align:right;">التاريخ</span><span>: <strong>' + escapeHtml(doc.date) + '</strong></span></div>' +
+              '<div class="mp-meta-row"><span>' + noLabelEn + '</span><span style="text-align:right;">' + noLabelAr + '</span><span>: <strong>' + escapeHtml(doc.number) + '</strong></span></div>' +
+              '<div class="mp-meta-row"><span>LPO No</span><span style="text-align:right;">رقم طلب الشراء</span><span>: ' + escapeHtml(doc.lpoNo || '') + '</span></div>' +
+              '<div class="mp-meta-row"><span>Quotation No</span><span style="text-align:right;">رقم عرض السعر</span><span>: ' + escapeHtml(isQuote ? doc.number : (doc.quotationNo || '')) + '</span></div>' +
+              '<div class="mp-meta-row"><span>Proforma No</span><span style="text-align:right;">رقم الفاتورة الأولية</span><span>: ' + escapeHtml(doc.proformaNo || '') + '</span></div>' +
+            '</div>' +
+            '<div class="mp-meta-box">' +
+              '<div class="mp-meta-row-r"><span>Customer</span><span style="text-align:right;">بيانات العميل</span><span>: <strong>' + escapeHtml(custDisplay) + '</strong></span></div>' +
+              '<div class="mp-meta-row-r"><span>Remarks</span><span style="text-align:right;">ملاحظات</span><span>: ' + escapeHtml(doc.proformaNo || (isQuote ? 'Valid for 14 days' : '')) + '</span></div>' +
+              '<div class="mp-meta-row-r"><span>Salesman</span><span style="text-align:right;">البائع</span><span>: <strong>' + escapeHtml(doc.salesman || '') + '</strong></span></div>' +
+              (!isQuote ? '<div class="mp-meta-row-r" style="margin-top:4px;"><span>Out. Bal.</span><span style="text-align:right;">الرصيد المستحق</span><span>: <strong>' + outBal.toFixed(3) + '</strong></span></div>' : '') +
+            '</div>' +
+          '</div>' +
+
+          '<table class="mp-table">' +
+            '<thead>' +
+              '<tr>' +
+                '<th style="width:40px;">Sr<br>م</th>' +
+                '<th>Item Description<br>تفصيل الصنف</th>' +
+                '<th style="width:62px;">Unit<br>الوحدة</th>' +
+                '<th style="width:58px;">Qty<br>الكمية</th>' +
+                '<th style="width:86px;">Unit Price<br>سعر الوحدة</th>' +
+                '<th style="width:90px;">Amount<br>المبلغ</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' + rows + '</tbody>' +
+          '</table>' +
+
+          '<div class="mp-totals-bar">' +
+            '<div>' +
+              '<div class="mp-words-en">' + escapeHtml(words.en) + '</div>' +
+              '<div class="mp-words-ar">' + escapeHtml(words.ar) + '</div>' +
+            '</div>' +
+            '<div class="mp-total-box">' +
+              '<span>' + escapeHtml(s.totalLabelBilingual || 'Total / الإجمالي') + '</span>' +
+              '<span>: ' + totalVal.toFixed(3) + '</span>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="mp-terms-grid">' +
+            '<div>' + termsEnHtml + '</div>' +
+            '<div style="direction:rtl; text-align:right;">' + termsArHtml + '</div>' +
+          '</div>' +
+
+          
+
+          '<div class="mp-sig-row">' +
+            '<span>' + escapeHtml(s.footerPageLabel || '1/1 | Page') + '</span>' +
+            '<span>' + escapeHtml(s.signatureLabel || 'Receiver Signature / توقيع المستلم') + '</span>' +
+          '</div>' +
+
+          '<div class="mp-footer-addr">' +
+            '<div>' + escapeHtml(s.addressEn) + ', phone: ' + escapeHtml(s.phones) + '</div>' +
+            '<div style="direction:rtl;">' + escapeHtml(s.addressAr) + ' ، هاتف: ' + escapeHtml(s.phones) + '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function triggerSystemPrint() {
+      if (isNativeApp()) {
+        showToast('Printing from the app: saving as PDF - choose Print / Share from the menu.', 'info');
+        shareDocumentAsA4Pdf();
+        return;
+      }
+      applyPageCssRule(currentPrintFormat);
+      window.print();
+    }
+
+    /* ---------------- EXACT VISUAL A4 PDF GENERATOR (595.28 x 841.89 pt) ---------------- */
+    function renderExactInvoiceCanvas(docObj, isQuote) {
+      var s = state.settings;
+      var items = isQuote
+        ? [{ desc: docObj.desc, descAr: docObj.descAr || '', unit: docObj.unit || 'TRIP', qty: docObj.qty, rate: docObj.rate, amount: docObj.amount }]
+        : docObj.items;
+      var totalVal = Number(isQuote ? docObj.amount : docObj.total);
+      var words = kwdToWords(totalVal);
+      var outBal = isQuote ? 0 : getPartyNetBalances(docObj.customer).totalReceivable;
+      var custPhone = getCustomerPhone(docObj.customer);
+      var custDisplay = custPhone && docObj.customer.indexOf(custPhone) === -1 ? (docObj.customer + ', ' + custPhone) : docObj.customer;
+
+      var cashEn = s.cashInvTitleEn || 'CASH INVOICE';
+      var cashAr = s.cashInvTitleAr || 'الفاتورة النقدية';
+      var credEn = s.creditInvTitleEn || 'CREDIT INVOICE';
+      var credAr = s.creditInvTitleAr || 'الفاتورة الآجلة';
+      var typeTitleEn = isQuote ? 'QUOTATION / ESTIMATE' : (docObj.mode === 'CREDIT' ? credEn : (docObj.mode === 'KNET' ? 'KNET INVOICE' : cashEn));
+      var typeTitleAr = isQuote ? 'عرض سعر / تسعيرة' : (docObj.mode === 'CREDIT' ? credAr : cashAr);
+      var noLabelEn = isQuote ? 'Quotation No' : 'Invoice No';
+      var noLabelAr = isQuote ? 'رقم عرض السعر' : 'رقم الفاتورة';
+
+      // A4 at 150 DPI -> 1240 x 1754 px for crisp print & share quality
+      var W = 1240;
+      var H = 1754;
+      var canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      var ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      var padX = 56;
+      var padY = 56;
+      var boxW = W - padX * 2;
+      var boxH = H - padY * 2;
+
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(padX, padY, boxW, boxH);
+
+      var cx = W / 2;
+      var curY = padY + 42;
+
+      // Arabic Company Name
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 34px Arial, Tahoma, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.companyAr || '', cx, curY);
+      curY += 46;
+
+      // English Company Name
+      ctx.font = 'bold 42px Arial, Tahoma, sans-serif';
+      ctx.fillText((s.companyEn || '').toUpperCase(), cx, curY);
+      curY += 28;
+
+      // Tagline
+      ctx.fillStyle = '#374151';
+      ctx.font = '600 18px Arial, Tahoma, sans-serif';
+      ctx.fillText((s.taglineEn || '').toUpperCase(), cx, curY);
+      curY += 42;
+
+      // Document Type Title
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 26px Arial, Tahoma, sans-serif';
+      ctx.fillText(typeTitleEn + '    ' + typeTitleAr, cx, curY);
+      curY += 24;
+
+      // Two-Column Metadata Boxes
+      var metaTop = curY;
+      var metaH = 178;
+      var gap = 18;
+      var leftBoxW = (boxW - 40 - gap) / 2;
+      var rightBoxW = leftBoxW;
+      var leftX = padX + 20;
+      var rightX = leftX + leftBoxW + gap;
+
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(leftX, metaTop, leftBoxW, metaH);
+      ctx.strokeRect(rightX, metaTop, rightBoxW, metaH);
+
+      function drawMetaLine(bx, by, lblEn, lblAr, valStr, isBoldVal) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#111827';
+        ctx.font = '600 18px Arial, Tahoma, sans-serif';
+        ctx.fillText(lblEn, bx + 12, by);
+
+        ctx.textAlign = 'right';
+        ctx.fillText(lblAr, bx + 255, by);
+
+        ctx.textAlign = 'left';
+        ctx.font = (isBoldVal ? 'bold' : 'normal') + ' 18px Arial, Tahoma, sans-serif';
+        ctx.fillText(':  ' + String(valStr || ''), bx + 266, by);
+      }
+
+      drawMetaLine(leftX, metaTop + 28, 'Date', 'التاريخ', docObj.date, true);
+      drawMetaLine(leftX, metaTop + 60, noLabelEn, noLabelAr, docObj.number, true);
+      drawMetaLine(leftX, metaTop + 92, 'LPO No', 'رقم طلب الشراء', docObj.lpoNo || '', false);
+      drawMetaLine(leftX, metaTop + 124, 'Quotation No', 'رقم عرض السعر', isQuote ? docObj.number : (docObj.quotationNo || ''), false);
+      drawMetaLine(leftX, metaTop + 156, 'Proforma No', 'رقم الفاتورة الأولية', docObj.proformaNo || '', false);
+
+      drawMetaLine(rightX, metaTop + 28, 'Customer', 'بيانات العميل', custDisplay, true);
+      drawMetaLine(rightX, metaTop + 60, 'Remarks', 'ملاحظات', docObj.proformaNo || (isQuote ? 'Valid for 14 days' : ''), false);
+      drawMetaLine(rightX, metaTop + 92, 'Salesman', 'البائع', docObj.salesman || '', true);
+      if (!isQuote) {
+        drawMetaLine(rightX, metaTop + 132, 'Out. Bal.', 'الرصيد المستحق', outBal.toFixed(3), true);
+      }
+
+      // 6-Column Table (Sr, Item Description, Unit, Qty, Unit Price, Amount)
+      var tblX = padX + 20;
+      var tblW = boxW - 40;
+      var tblTop = metaTop + metaH + 18;
+      var hdrH = 54;
+
+      var colSrW = 64;
+      var colUnitW = 105;
+      var colQtyW = 95;
+      var colPriceW = 140;
+      var colAmtW = 150;
+      var colDescW = tblW - (colSrW + colUnitW + colQtyW + colPriceW + colAmtW);
+
+      var xSr = tblX;
+      var xDesc = xSr + colSrW;
+      var xUnit = xDesc + colDescW;
+      var xQty = xUnit + colUnitW;
+      var xPrice = xQty + colQtyW;
+      var xAmt = xPrice + colPriceW;
+
+      ctx.fillStyle = '#e5e7eb';
+      ctx.fillRect(tblX, tblTop, tblW, hdrH);
+      ctx.strokeStyle = '#374151';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(tblX, tblTop, tblW, hdrH);
+
+      var colEdges = [xDesc, xUnit, xQty, xPrice, xAmt];
+      colEdges.forEach(function (xe) {
+        ctx.beginPath();
+        ctx.moveTo(xe, tblTop);
+        ctx.lineTo(xe, tblTop + hdrH);
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 16px Arial, Tahoma, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Sr / م', xSr + colSrW / 2, tblTop + 33);
+      ctx.fillText('Item Description / تفصيل الصنف', xDesc + colDescW / 2, tblTop + 33);
+      ctx.fillText('Unit / الوحدة', xUnit + colUnitW / 2, tblTop + 33);
+      ctx.fillText('Qty / الكمية', xQty + colQtyW / 2, tblTop + 33);
+      ctx.fillText('Unit Price', xPrice + colPriceW / 2, tblTop + 33);
+      ctx.fillText('Amount / المبلغ', xAmt + colAmtW / 2, tblTop + 33);
+
+      var rowY = tblTop + hdrH;
+      var rowH = 42;
+      var maxRowsY = H - padY - 350;
+
+      items.forEach(function (it, idx) {
+        if (rowY + rowH > maxRowsY) return;
+        ctx.strokeStyle = '#9ca3af';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(tblX, rowY, tblW, rowH);
+        colEdges.forEach(function (xe) {
+          ctx.beginPath();
+          ctx.moveTo(xe, rowY);
+          ctx.lineTo(xe, rowY + rowH);
+          ctx.stroke();
+        });
+
+        var prodRef = findProductByName(it.desc);
+        var arText = it.descAr || (prodRef ? prodRef.nameAr : '');
+        var fullDesc = String(it.desc || '') + (arText ? ('  |  ' + arText) : '');
+
+        ctx.fillStyle = '#111827';
+        ctx.font = 'normal 17px Arial, Tahoma, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(idx + 1), xSr + colSrW / 2, rowY + 27);
+
+        ctx.textAlign = 'left';
+        ctx.fillText(fullDesc.slice(0, 56), xDesc + 10, rowY + 27);
+
+        ctx.textAlign = 'center';
+        ctx.fillText(String(it.unit || 'PCS'), xUnit + colUnitW / 2, rowY + 27);
+        ctx.fillText(String(it.qty), xQty + colQtyW / 2, rowY + 27);
+
+        ctx.textAlign = 'right';
+        ctx.fillText(Number(it.rate).toFixed(3), xPrice + colPriceW - 10, rowY + 27);
+        ctx.font = 'bold 17px Arial, Tahoma, sans-serif';
+        ctx.fillText(Number(it.amount).toFixed(3), xAmt + colAmtW - 10, rowY + 27);
+
+        rowY += rowH;
+      });
+
+      // Totals & Amount in Words Row
+      var totRowY = Math.max(rowY + 14, maxRowsY + 12);
+      var totBoxW = 290;
+      var totBoxH = 54;
+      var totBoxX = tblX + tblW - totBoxW;
+
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 18px Arial, Tahoma, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(words.en, tblX + 6, totRowY + 22);
+
+      ctx.textAlign = 'right';
+      ctx.fillText(words.ar, totBoxX - 18, totRowY + 46);
+
+      ctx.fillStyle = '#f9fafb';
+      ctx.fillRect(totBoxX, totRowY, totBoxW, totBoxH);
+      ctx.strokeStyle = '#374151';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(totBoxX, totRowY, totBoxW, totBoxH);
+
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 22px Arial, Tahoma, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(s.totalLabelBilingual || 'Total / الإجمالي', totBoxX + 12, totRowY + 35);
+      ctx.textAlign = 'right';
+      ctx.fillText(': ' + totalVal.toFixed(3), totBoxX + totBoxW - 12, totRowY + 35);
+
+      ctx.strokeStyle = '#374151';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(tblX, totRowY + totBoxH + 14);
+      ctx.lineTo(tblX + tblW, totRowY + totBoxH + 14);
+      ctx.stroke();
+
+      // Bilingual Terms Block
+      var termsTop = totRowY + totBoxH + 34;
+      var termsEnLines = (s.termsEn || '').split('\n');
+      var termsArLines = (s.termsAr || '').split('\n');
+
+      ctx.font = 'normal 15px Arial, Tahoma, sans-serif';
+      ctx.fillStyle = '#1f2937';
+      ctx.textAlign = 'left';
+      termsEnLines.forEach(function (ln, idx) {
+        ctx.fillText(ln, tblX + 4, termsTop + idx * 22);
+      });
+
+      ctx.textAlign = 'right';
+      termsArLines.forEach(function (ln, idx) {
+        ctx.fillText(ln, tblX + tblW - 4, termsTop + idx * 22);
+      });
+
+      // Signature & Footer
+      var sigY = H - padY - 108;
+      ctx.fillStyle = '#111827';
+      ctx.font = '600 18px Arial, Tahoma, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(s.footerPageLabel || '1/1 | Page', tblX + 4, sigY);
+      ctx.textAlign = 'right';
+      ctx.fillText(s.signatureLabel || 'Receiver Signature / توقيع المستلم', tblX + tblW - 4, sigY);
+
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padX, sigY + 14);
+      ctx.lineTo(padX + boxW, sigY + 14);
+      ctx.stroke();
+
+      var footY = sigY + 42;
+      ctx.font = 'normal 17px Arial, Tahoma, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText((s.addressEn || '') + ', phone: ' + (s.phones || ''), cx, footY);
+      ctx.fillText((s.addressAr || '') + ' ، هاتف: ' + (s.phones || ''), cx, footY + 26);
+
+      return canvas;
+    }
+
+    function buildExactA4PdfBlobFromCanvas(canvas) {
+      var jpegDataUrl = canvas.toDataURL('image/jpeg', 0.94);
+      var base64 = jpegDataUrl.split(',')[1];
+      var binaryStr = atob(base64);
+      var len = binaryStr.length;
+      var imgBytes = new Uint8Array(len);
+      for (var i = 0; i < len; i++) {
+        imgBytes[i] = binaryStr.charCodeAt(i);
+      }
+
+      // Standard A4 page size in PDF points: 595.28 x 841.89 pt
+      var pageW = 595.28;
+      var pageH = 841.89;
+      var contentStream = 'q ' + pageW.toFixed(2) + ' 0 0 ' + pageH.toFixed(2) + ' 0 0 cm /Im0 Do Q';
+
+      var header = '%PDF-1.4\n';
+      var obj1 = '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
+      var obj2 = '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n';
+      var obj3 = '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW + ' ' + pageH + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n';
+      var obj4Head = '4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + canvas.width + ' /Height ' + canvas.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + imgBytes.length + ' >>\nstream\n';
+      var obj4Tail = '\nendstream\nendobj\n';
+      var obj5 = '5 0 obj\n<< /Length ' + contentStream.length + ' >>\nstream\n' + contentStream + '\nendstream\nendobj\n';
+
+      // Assemble with exact byte offsets
+      var parts = [];
+      var offsets = [0];
+      var pos = 0;
+
+      function pushStr(str) {
+        var enc = new TextEncoder().encode(str);
+        parts.push(enc);
+        pos += enc.length;
+      }
+
+      pushStr(header);
+      offsets.push(pos); pushStr(obj1);
+      offsets.push(pos); pushStr(obj2);
+      offsets.push(pos); pushStr(obj3);
+      offsets.push(pos); pushStr(obj4Head);
+      parts.push(imgBytes);
+      pos += imgBytes.length;
+      pushStr(obj4Tail);
+      offsets.push(pos); pushStr(obj5);
+
+      var xrefStart = pos;
+      var xref = 'xref\n0 6\n0000000000 65535 f \n';
+      for (var k = 1; k <= 5; k++) {
+        xref += ('0000000000' + offsets[k]).slice(-10) + ' 00000 n \n';
+      }
+      var trailer = 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF';
+      pushStr(xref);
+      pushStr(trailer);
+
+      return new Blob(parts, { type: 'application/pdf' });
+    }
+
+    function buildRealA4PdfBlob(docObj, isQuote) {
+      var canvas = renderExactInvoiceCanvas(docObj, isQuote);
+      return buildExactA4PdfBlobFromCanvas(canvas);
+    }
+
+    async function shareDocumentAsA4Pdf() {
+      if (!currentPreviewDoc) return;
+      var isQuote = currentPreviewDoc.type === 'QUOTE';
+      var doc = currentPreviewDoc.data;
+      var docLabel = isQuote ? 'Quotation' : 'Invoice';
+      var pdfFileName = 'AlBatros_' + docLabel + '_' + doc.number + '_A4.pdf';
+
+      var pdfBlob = buildRealA4PdfBlob(doc, isQuote);
+      var pdfFile = new File([pdfBlob], pdfFileName, { type: 'application/pdf' });
+
+      if (isNativeApp()) {
+        var okNative = await saveOrShareFile(pdfFileName, pdfBlob);
+        if (okNative) showToast('A4 PDF ready: ' + pdfFileName, 'success');
+        return;
+      }
+
+      // Share ONLY the A4 PDF file without attaching a text message body
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        try {
+          await navigator.share({
+            files: [pdfFile]
+          });
+          showToast('Shared A4 PDF file.', 'success');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // Direct A4 PDF download fallback (no text message or wa.me text link)
+      await saveOrShareFile(pdfFileName, pdfBlob);
+      showToast('Downloaded A4 PDF: ' + pdfFileName, 'success');
+    }
+
+    /* ---------------- BLUETOOTH THERMAL ESC/POS ---------------- */
+    async function toggleBluetoothPrinter() {
+      if (btCharacteristic) {
+        try { if (btDevice && btDevice.gatt.connected) btDevice.gatt.disconnect(); } catch (e) {}
+        btCharacteristic = null; btDevice = null;
+        document.getElementById('btDot').classList.remove('connected');
+        document.getElementById('btBtnLabel').textContent = 'Thermal BT';
+        showToast('Bluetooth printer disconnected.', 'info');
+        return;
+      }
+      if (!navigator.bluetooth) {
+        showToast('Web Bluetooth not available here. Use Print or Share A4 PDF.', 'error');
+        return;
+      }
+      try {
+        btDevice = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', '49535343-fe7d-4ae5-8fa9-9fafd205e455']
+        });
+        var server = await btDevice.gatt.connect();
+        var services = await server.getPrimaryServices();
+        for (var i = 0; i < services.length; i++) {
+          var chars = await services[i].getCharacteristics();
+          for (var j = 0; j < chars.length; j++) {
+            if (chars[j].properties.write || chars[j].properties.writeWithoutResponse) {
+              btCharacteristic = chars[j];
+              break;
+            }
+          }
+          if (btCharacteristic) break;
+        }
+        if (btCharacteristic) {
+          document.getElementById('btDot').classList.add('connected');
+          document.getElementById('btBtnLabel').textContent = 'BT Ready';
+          showToast('Thermal printer connected.', 'success');
+        }
+      } catch (err) {
+        showToast('Bluetooth connection cancelled.', 'error');
+      }
+    }
+
+    async function printBluetoothEscPos() {
+      if (!currentPreviewDoc) return;
+      if (!btCharacteristic) {
+        showToast('Connect Thermal BT printer from top bar first.', 'error');
+        return;
+      }
+      var isQuote = currentPreviewDoc.type === 'QUOTE';
+      var doc = currentPreviewDoc.data;
+      var items = isQuote ? [{ desc: doc.desc, qty: doc.qty, rate: doc.rate, amount: doc.amount }] : doc.items;
+      var totalVal = Number(isQuote ? doc.amount : doc.total);
+      var ESC = String.fromCharCode(27);
+      var lines = [
+        ESC + '@',
+        ESC + 'a' + String.fromCharCode(1),
+        state.settings.companyEn + '\n',
+        state.settings.phones + '\n',
+        '--------------------------------\n',
+        ESC + 'a' + String.fromCharCode(0),
+        (isQuote ? 'Quote #' : 'Inv #') + ': ' + doc.number + '  ' + doc.date + '\n',
+        'Cust: ' + doc.customer + '\n',
+        '--------------------------------\n'
+      ];
+      items.forEach(function (it) {
+        lines.push(it.desc + '\n');
+        lines.push('  ' + it.qty + ' x ' + Number(it.rate).toFixed(3) + ' = ' + Number(it.amount).toFixed(3) + ' KWD\n');
+      });
+      lines.push('--------------------------------\n');
+      lines.push('TOTAL: ' + fmtKwd(totalVal) + '\n\n\n');
+
+      var payload = new TextEncoder().encode(lines.join(''));
+      for (var i = 0; i < payload.length; i += 180) {
+        await btCharacteristic.writeValue(payload.slice(i, i + 180));
+      }
+      showToast('Printed on thermal printer.', 'success');
+    }
+
+    /* ---------------- QUOTES, PURCHASES, RETURNS, EXPENSES, BANKING ---------------- */
+    function autofillQuoteProduct() {
+      var val = document.getElementById('quoteItemDesc').value;
+      var prod = findProductByName(val);
+      if (prod) {
+        document.getElementById('quoteItemDesc').value = prod.name;
+        document.getElementById('quoteUnit').innerHTML = buildUnitOptions(prod, prod.unit);
+        document.getElementById('quoteRate').value = unitPrice(prod, prod.unit).toFixed(3);
+      }
+    }
+
+    function onQuoteUnitChange() {
+      var prod = findProductByName(document.getElementById('quoteItemDesc').value);
+      if (prod) document.getElementById('quoteRate').value = unitPrice(prod, document.getElementById('quoteUnit').value).toFixed(3);
+    }
+
+    function saveQuote(e) {
+      e.preventDefault();
+      var number = document.getElementById('quoteNumber').value.trim();
+      var date = document.getElementById('quoteDate').value;
+      var customer = document.getElementById('quoteCustomer').value.trim();
+      var desc = document.getElementById('quoteItemDesc').value.trim();
+      var unit = document.getElementById('quoteUnit').value.trim() || 'TRIP';
+      var qty = parseFloat(document.getElementById('quoteQty').value) || 1;
+      var rate = parseFloat(document.getElementById('quoteRate').value) || 0;
+      var amount = Number((qty * rate).toFixed(3));
+
+      recordItem(desc);
+      var matchedProd = findProductByName(desc);
+      var qObj = {
+        id: 'QUO-' + Date.now(), number: number, date: date, customer: customer,
+        desc: desc, descAr: matchedProd ? (matchedProd.nameAr || '') : '', unit: unit, qty: qty, rate: rate, amount: amount, status: 'DRAFT'
+      };
+      state.quotes.unshift(qObj);
+      state.settings.nextQuoteNo += 1;
+      saveState();
+      document.getElementById('quoteForm').reset();
+      initDefaults();
+      showToast('Quotation #' + number + ' saved.', 'success');
+      openDocumentPreview('QUOTE', qObj.id, 'A4');
+    }
+
+    function convertQuoteToInvoice(id) {
+      var q = state.quotes.find(function (x) { return x.id === id; });
+      if (!q) return;
+      var invNum = String(state.settings.nextInvoiceNo);
+      var invObj = {
+        id: 'INV-' + Date.now(), number: invNum, date: todayStr(), mode: 'CREDIT',
+        customer: q.customer, salesman: '', lpoNo: '', quotationNo: q.number, proformaNo: '',
+        items: [{ desc: q.desc, descAr: q.descAr || '', unit: q.unit || 'TRIP', qty: q.qty, rate: q.rate, amount: q.amount }],
+        total: q.amount, paid: 0, balance: q.amount, status: 'UNPAID'
+      };
+      state.invoices.unshift(invObj);
+      state.settings.nextInvoiceNo += 1;
+      q.status = 'INVOICED';
+      saveState();
+      showToast('Converted to Invoice #' + invNum, 'success');
+      switchTab('sales');
+    }
+
+    function addBillLineItem(desc, qty, rate, unit) {
+      var container = document.getElementById('billLineItemsContainer');
+      if (!container) return;
+      var row = document.createElement('div');
+      row.className = 'line-row';
+      row.innerHTML =
+        '<input type="text" class="item-desc" list="itemsDatalist" placeholder="Item / Service Description" value="' + escapeHtml(desc || '') + '" oninput="onBillLineItemInput(this)" required />' +
+        '<select class="item-unit" onchange="onUnitChange(this)">' + buildUnitOptions(findProductByName(desc || ''), unit || 'PCS') + '</select>' +
+        '<input type="number" step="any" min="0.01" class="item-qty" placeholder="Qty" value="' + (qty || 1) + '" oninput="recalcBillForm()" required />' +
+        '<input type="number" step="0.001" min="0" class="item-rate" placeholder="Rate (KWD)" value="' + Number(rate || 0).toFixed(3) + '" oninput="recalcBillForm()" required />' +
+        '<input type="text" class="item-total" readonly value="0.000" style="background:#e2e8f0; font-weight:700; text-align:right;" />' +
+        '<button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove(); recalcBillForm();">✕</button>';
+      container.appendChild(row);
+      recalcBillForm();
+    }
+
+    function onBillLineItemInput(inputEl) {
+      var row = inputEl.closest('.line-row');
+      var prod = findProductByName(inputEl.value);
+      if (prod && row && row.dataset.prod !== prod.name) {
+        row.dataset.prod = prod.name;
+        row.querySelector('.item-unit').innerHTML = buildUnitOptions(prod, prod.unit);
+        row.querySelector('.item-rate').value = unitPrice(prod, prod.unit).toFixed(3);
+      }
+      recalcBillForm();
+    }
+
+    function recalcBillForm() {
+      var grand = 0;
+      document.querySelectorAll('#billLineItemsContainer .line-row').forEach(function (row) {
+        var q = parseFloat(row.querySelector('.item-qty').value) || 0;
+        var r = parseFloat(row.querySelector('.item-rate').value) || 0;
+        var tot = q * r;
+        row.querySelector('.item-total').value = tot.toFixed(3);
+        grand += tot;
+      });
+      var el = document.getElementById('billLiveTotal');
+      if (el) el.textContent = grand.toFixed(3);
+    }
+
+    function resetBillLineItems() {
+      var c = document.getElementById('billLineItemsContainer');
+      if (!c) return;
+      c.innerHTML = '';
+      addBillLineItem('', 1, 0, 'PCS');
+    }
+
+    function editPurchase(id) {
+      var bill = state.purchases.find(function (x) { return x.id === id; });
+      if (!bill) return;
+
+      document.getElementById('billEditId').value = bill.id;
+      document.getElementById('billFormHeading').textContent = 'Edit Vendor Bill #' + bill.number;
+      document.getElementById('billSubmitBtn').textContent = 'Update Vendor Bill';
+      document.getElementById('billCancelEditBtn').style.display = 'inline-flex';
+
+      document.getElementById('billNumber').value = bill.number;
+      document.getElementById('billDate').value = bill.date;
+      document.getElementById('billVendor').value = bill.vendor || '';
+
+      var paidVal = Number(bill.paid || 0);
+      var totalVal = Number(bill.total || 0);
+      if (paidVal <= 0) {
+        document.getElementById('billPaidAccount').value = 'UNPAID';
+      } else {
+        var linkedTx = state.bankTx.find(function (tx) {
+          return tx.billId === bill.id || tx.description === ('Bill #' + bill.number + ' - ' + bill.vendor);
+        });
+        document.getElementById('billPaidAccount').value = (linkedTx && linkedTx.account) ? linkedTx.account : 'CASH';
+      }
+
+      var c = document.getElementById('billLineItemsContainer');
+      c.innerHTML = '';
+      if (Array.isArray(bill.items) && bill.items.length > 0) {
+        bill.items.forEach(function (it) {
+          addBillLineItem(it.desc, it.qty, it.rate, it.unit || 'PCS');
+        });
+      } else {
+        addBillLineItem(bill.desc || '', 1, totalVal, 'PCS');
+      }
+      recalcBillForm();
+      document.getElementById('billNumber').focus();
+    }
+
+    function cancelPurchaseEdit() {
+      document.getElementById('billEditId').value = '';
+      document.getElementById('billFormHeading').textContent = 'Record Vendor Bill / Purchase';
+      document.getElementById('billSubmitBtn').textContent = 'Save Vendor Bill';
+      document.getElementById('billCancelEditBtn').style.display = 'none';
+      document.getElementById('purchaseForm').reset();
+      initDefaults();
+      resetBillLineItems();
+    }
+
+    function deletePurchase(id) {
+      var bill = state.purchases.find(function (x) { return x.id === id; });
+      if (bill && Array.isArray(bill.items)) {
+        bill.items.forEach(function (it) {
+          var p = findProductByName(it.desc);
+          if (p && typeof p.stock === 'number') {
+            p.stock = Number((p.stock - stockQty(it.desc, it.unit, it.qty)).toFixed(2));
+          }
+        });
+      }
+      if (bill) {
+        state.bankTx = state.bankTx.filter(function (tx) {
+          return tx.billId !== bill.id && tx.description !== ('Bill #' + bill.number + ' - ' + bill.vendor);
+        });
+      }
+      if (document.getElementById('billEditId').value === id) {
+        cancelPurchaseEdit();
+      }
+      state.purchases = state.purchases.filter(function (x) { return x.id !== id; });
+      saveState();
+      showToast('Vendor bill deleted.', 'success');
+    }
+
+    function savePurchase(e) {
+      e.preventDefault();
+      var editId = document.getElementById('billEditId').value;
+      var number = document.getElementById('billNumber').value.trim();
+      var date = document.getElementById('billDate').value;
+      var vendor = document.getElementById('billVendor').value.trim();
+      var paidAcc = document.getElementById('billPaidAccount').value;
+
+      var oldBill = editId ? state.purchases.find(function (x) { return x.id === editId; }) : null;
+      if (oldBill && Array.isArray(oldBill.items)) {
+        oldBill.items.forEach(function (oldIt) {
+          var pOld = findProductByName(oldIt.desc);
+          if (pOld && typeof pOld.stock === 'number') {
+            pOld.stock = Number((pOld.stock - stockQty(oldIt.desc, oldIt.unit, oldIt.qty)).toFixed(2));
+          }
+        });
+      }
+
+      var items = [];
+      var amount = 0;
+
+      document.querySelectorAll('#billLineItemsContainer .line-row').forEach(function (row) {
+        var desc = row.querySelector('.item-desc').value.trim();
+        var unit = row.querySelector('.item-unit').value.trim() || 'PCS';
+        var qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+        var rate = parseFloat(row.querySelector('.item-rate').value) || 0;
+        var lineAmt = Number((qty * rate).toFixed(3));
+        if (desc) {
+          items.push({ desc: desc, unit: unit, qty: qty, rate: rate, amount: lineAmt });
+          amount = Number((amount + lineAmt).toFixed(3));
+          recordItem(desc);
+          var prod = findProductByName(desc);
+          if (prod && typeof prod.stock === 'number') {
+            prod.stock = Number((prod.stock + stockQty(prod.name, unit, qty)).toFixed(2));
+          }
+        }
+      });
+
+      if (!items.length) {
+        if (oldBill && Array.isArray(oldBill.items)) {
+          oldBill.items.forEach(function (oldIt) {
+            var pOld = findProductByName(oldIt.desc);
+            if (pOld && typeof pOld.stock === 'number') {
+              pOld.stock = Number((pOld.stock + stockQty(oldIt.desc, oldIt.unit, oldIt.qty)).toFixed(2));
+            }
+          });
+        }
+        showToast('Please add at least one item to the vendor bill.', 'error');
+        return;
+      }
+
+      var summaryDesc = items.map(function (it) {
+        return it.desc + ' (' + it.qty + ' ' + it.unit + ' @ ' + Number(it.rate).toFixed(3) + ')';
+      }).join(', ');
+
+      var paid = paidAcc === 'UNPAID' ? 0 : amount;
+      var balance = Number((amount - paid).toFixed(3));
+      var targetId = oldBill ? oldBill.id : ('PUR-' + Date.now());
+
+      var billObj = {
+        id: targetId,
+        number: number,
+        date: date,
+        vendor: vendor,
+        desc: summaryDesc,
+        items: items,
+        total: amount,
+        paid: paid,
+        balance: balance,
+        status: balance <= 0.0001 ? 'PAID' : 'UNPAID'
+      };
+
+      if (oldBill) {
+        var idx = state.purchases.findIndex(function (x) { return x.id === oldBill.id; });
+        if (idx >= 0) state.purchases[idx] = billObj;
+        state.bankTx = state.bankTx.filter(function (tx) {
+          return tx.billId !== oldBill.id && tx.description !== ('Bill #' + oldBill.number + ' - ' + oldBill.vendor);
+        });
+      } else {
+        state.purchases.unshift(billObj);
+        state.settings.nextBillNo += 1;
+      }
+
+      if (paid > 0) {
+        state.bankTx.unshift({
+          id: 'BTX-' + Date.now(),
+          billId: targetId,
+          date: date,
+          account: paidAcc,
+          direction: 'OUT',
+          description: 'Bill #' + number + ' - ' + vendor,
+          amount: paid,
+          cleared: true
+        });
+      }
+
+      document.getElementById('billEditId').value = '';
+      document.getElementById('billFormHeading').textContent = 'Record Vendor Bill / Purchase';
+      document.getElementById('billSubmitBtn').textContent = 'Save Vendor Bill';
+      document.getElementById('billCancelEditBtn').style.display = 'none';
+
+      saveState();
+      document.getElementById('purchaseForm').reset();
+      initDefaults();
+      resetBillLineItems();
+      showToast('Vendor bill #' + number + (oldBill ? ' updated.' : ' saved.') + ' (' + fmtKwd(amount) + ').', 'success');
+    }
+
+    function saveReturn(e) {
+      e.preventDefault();
+      var type = document.getElementById('returnType').value;
+      var date = document.getElementById('returnDate').value;
+      var party = document.getElementById('returnParty').value.trim();
+      var reason = document.getElementById('returnReason').value.trim();
+      var amount = Number((parseFloat(document.getElementById('returnAmount').value) || 0).toFixed(3));
+      state.returns.unshift({ id: 'RET-' + Date.now(), number: (type === 'SALES_RETURN' ? 'CN-' : 'DN-') + state.settings.nextReturnNo, type: type, date: date, party: party, reason: reason, amount: amount });
+      state.settings.nextReturnNo += 1;
+      saveState();
+      document.getElementById('returnForm').reset();
+      initDefaults();
+      showToast('Return recorded.', 'success');
+    }
+
+    function saveExpense(e) {
+      e.preventDefault();
+      var date = document.getElementById('expDate').value;
+      var category = document.getElementById('expCategory').value;
+      var account = document.getElementById('expAccount').value;
+      var notes = document.getElementById('expNotes').value.trim();
+      var amount = Number((parseFloat(document.getElementById('expAmount').value) || 0).toFixed(3));
+      state.expenses.unshift({ id: 'EXP-' + Date.now(), date: date, category: category, account: account, notes: notes, amount: amount });
+      state.bankTx.unshift({ id: 'BTX-' + Date.now(), date: date, account: account, direction: 'OUT', description: 'Expense: ' + category + (notes ? ' - ' + notes : ''), amount: amount, cleared: true });
+      saveState();
+      document.getElementById('expenseForm').reset();
+      initDefaults();
+      showToast('Expense saved.', 'success');
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(function (x) { return x.id !== id; });
+      saveState();
+    }
+
+    function saveBankTx(e) {
+      e.preventDefault();
+      state.bankTx.unshift({
+        id: 'BTX-' + Date.now(), date: document.getElementById('bankTxDate').value,
+        account: document.getElementById('bankTxAccount').value, direction: document.getElementById('bankTxDir').value,
+        description: document.getElementById('bankTxDesc').value.trim(),
+        amount: Number((parseFloat(document.getElementById('bankTxAmount').value) || 0).toFixed(3)), cleared: false
+      });
+      saveState();
+      document.getElementById('bankTxForm').reset();
+      initDefaults();
+      showToast('Entry recorded.', 'success');
+    }
+
+    function toggleCleared(id) {
+      var tx = state.bankTx.find(function (x) { return x.id === id; });
+      if (tx) { tx.cleared = !tx.cleared; saveState(); }
+    }
+
+    function populateSettingsForm() {
+      var s = state.settings;
+      document.getElementById('setCompanyEn').value = s.companyEn;
+      document.getElementById('setCompanyAr').value = s.companyAr;
+      document.getElementById('setTaglineEn').value = s.taglineEn;
+      document.getElementById('setChequePayee').value = s.chequePayee || s.companyEn;
+      document.getElementById('setAddressEn').value = s.addressEn;
+      document.getElementById('setAddressAr').value = s.addressAr;
+      document.getElementById('setPhones').value = s.phones;
+      document.getElementById('setNextInvNo').value = s.nextInvoiceNo;
+      document.getElementById('setDefaultPrintSize').value = s.defaultPrintSize || 'A4';
+      document.getElementById('setTermsEn').value = s.termsEn || '';
+      document.getElementById('setTermsAr').value = s.termsAr || '';
+      document.getElementById('setCashInvTitleEn').value = s.cashInvTitleEn || 'CASH INVOICE';
+      document.getElementById('setCashInvTitleAr').value = s.cashInvTitleAr || 'الفاتورة النقدية';
+      document.getElementById('setCreditInvTitleEn').value = s.creditInvTitleEn || 'CREDIT INVOICE';
+      document.getElementById('setCreditInvTitleAr').value = s.creditInvTitleAr || 'الفاتورة الآجلة';
+      document.getElementById('setTotalLabelBilingual').value = s.totalLabelBilingual || 'Total / الإجمالي';
+      document.getElementById('setFooterPageLabel').value = s.footerPageLabel || '1/1 | Page';
+      document.getElementById('setSignatureLabel').value = s.signatureLabel || 'Receiver Signature / توقيع المستلم';
+      document.getElementById('setAutoBackupEnabled').value = s.autoBackupWeekly ? 'true' : 'false';
+      document.getElementById('autoBackupMetaText').textContent = s.lastAutoBackupTs
+        ? ('Last Auto-Backup: ' + new Date(s.lastAutoBackupTs).toLocaleString())
+        : 'Last Auto-Backup: Never';
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      state.settings.companyEn = document.getElementById('setCompanyEn').value.trim();
+      state.settings.companyAr = document.getElementById('setCompanyAr').value.trim();
+      state.settings.taglineEn = document.getElementById('setTaglineEn').value.trim();
+      state.settings.chequePayee = document.getElementById('setChequePayee').value.trim();
+      state.settings.addressEn = document.getElementById('setAddressEn').value.trim();
+      state.settings.addressAr = document.getElementById('setAddressAr').value.trim();
+      state.settings.phones = document.getElementById('setPhones').value.trim();
+      state.settings.nextInvoiceNo = parseInt(document.getElementById('setNextInvNo').value, 10) || 3901;
+      state.settings.defaultPrintSize = document.getElementById('setDefaultPrintSize').value;
+      state.settings.termsEn = document.getElementById('setTermsEn').value.trim();
+      state.settings.termsAr = document.getElementById('setTermsAr').value.trim();
+      state.settings.cashInvTitleEn = document.getElementById('setCashInvTitleEn').value.trim();
+      state.settings.cashInvTitleAr = document.getElementById('setCashInvTitleAr').value.trim();
+      state.settings.creditInvTitleEn = document.getElementById('setCreditInvTitleEn').value.trim();
+      state.settings.creditInvTitleAr = document.getElementById('setCreditInvTitleAr').value.trim();
+      state.settings.totalLabelBilingual = document.getElementById('setTotalLabelBilingual').value.trim();
+      state.settings.footerPageLabel = document.getElementById('setFooterPageLabel').value.trim();
+      state.settings.signatureLabel = document.getElementById('setSignatureLabel').value.trim();
+      saveState();
+      showToast('All invoice content & company settings saved.', 'success');
+    }
+
+    function getBalances() {
+      var b = { CASH: 0, KNET: 0, BANK: 0 };
+      state.bankTx.forEach(function (tx) {
+        var a = b[tx.account] !== undefined ? tx.account : 'CASH';
+        b[a] += tx.direction === 'IN' ? Number(tx.amount || 0) : -Number(tx.amount || 0);
+      });
+      return b;
+    }
+
+    function renderReports() {
+      var f = document.getElementById('repFrom').value || '0000-01-01';
+      var t = document.getElementById('repTo').value || '9999-12-31';
+      var sales = state.invoices.filter(function (i) { return i.date >= f && i.date <= t; }).reduce(function (s, i) { return s + Number(i.total || 0); }, 0);
+      var bills = state.purchases.filter(function (p) { return p.date >= f && p.date <= t; }).reduce(function (s, p) { return s + Number(p.total || 0); }, 0);
+      var exps = state.expenses.filter(function (x) { return x.date >= f && x.date <= t; }).reduce(function (s, x) { return s + Number(x.amount || 0); }, 0);
+      document.getElementById('repSales').textContent = fmtKwd(sales);
+      document.getElementById('repCosts').textContent = fmtKwd(bills + exps);
+      document.getElementById('repNet').textContent = fmtKwd(sales - bills - exps);
+    }
+
+    function exportInvoicesCsv() {
+      var lines = ['InvoiceNo,Date,Customer,Salesman,Mode,Total_KWD,Paid_KWD,Balance_KWD,Status'];
+      state.invoices.forEach(function (inv) {
+        lines.push(['"' + inv.number + '"', '"' + inv.date + '"', '"' + inv.customer + '"', '"' + (inv.salesman || '') + '"', '"' + inv.mode + '"', Number(inv.total).toFixed(3), Number(inv.paid).toFixed(3), Number(inv.balance).toFixed(3), '"' + inv.status + '"'].join(','));
+      });
+      var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      saveOrShareFile('AlBatros-Pro-Invoices-' + todayStr() + '.csv', blob);
+    }
+
+    function downloadJsonBackup() {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      saveOrShareFile('AlBatros-Pro-Backup-' + todayStr() + '.json', blob);
+    }
+
+    function restoreJsonBackup(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          var parsedBk = JSON.parse(ev.target.result);
+          var merged = deepCopy(DEFAULT_STATE);
+          for (var bk in parsedBk) { if (bk !== 'settings') merged[bk] = parsedBk[bk]; }
+          if (parsedBk.settings) { for (var bs in parsedBk.settings) merged.settings[bs] = parsedBk.settings[bs]; }
+          state = merged;
+          saveState();
+          showToast('Backup restored.', 'success');
+        } catch (err) { showToast('Invalid backup file.', 'error'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      state = deepCopy(DEFAULT_STATE);
+      saveState();
+      initDefaults();
+      showToast('Data reset to 3901.', 'success');
+    }
+
+    function refreshAll() {
+      renderLogo(document.getElementById('sidebarLogoBox'));
+      document.getElementById('sbCompanyTitle').textContent = state.settings.companyEn;
+      document.getElementById('topCompanySub').textContent = state.settings.companyEn + ' • ' + state.settings.companyAr;
+      document.getElementById('sbAutoBackupStatus').textContent = state.settings.autoBackupWeekly ? 'Weekly Backup: ON' : 'Weekly Backup: OFF';
+
+      document.getElementById('partyDatalist').innerHTML = state.parties.map(function (p) {
+        return '<option value="' + escapeHtml(p.name) + '"></option>';
+      }).join('');
+
+      var itemOptions = [];
+      state.products.forEach(function (p) {
+        itemOptions.push('<option value="' + escapeHtml(p.name) + '">' + escapeHtml(Number(p.price).toFixed(3) + ' KWD / ' + p.unit) + '</option>');
+      });
+      state.itemsHistory.forEach(function (it) {
+        if (!state.products.some(function (p) { return p.name.toLowerCase() === it.toLowerCase(); })) {
+          itemOptions.push('<option value="' + escapeHtml(it) + '"></option>');
+        }
+      });
+      document.getElementById('itemsDatalist').innerHTML = itemOptions.join('');
+
+      var t = todayStr();
+      var todaySales = state.invoices.filter(function (i) { return i.date === t; }).reduce(function (s, i) { return s + Number(i.total || 0); }, 0);
+
+      // Count unique shops/customers from invoices & total invoice count
+      var uniqueShops = {};
+      state.invoices.forEach(function (inv) {
+        var shopName = (inv && inv.customer ? String(inv.customer) : '').trim().toLowerCase();
+        if (shopName) uniqueShops[shopName] = true;
+      });
+      var shopsVisitedCount = Object.keys(uniqueShops).length;
+      var totalInvoicesCount = state.invoices.length;
+
+      // Total Receivables & Payables including Existing Opening Credit
+      var totalReceivables = 0;
+      var totalPayables = 0;
+      state.parties.forEach(function (p) {
+        var b = getPartyNetBalances(p.name);
+        totalReceivables += b.totalReceivable;
+        totalPayables += b.totalPayable;
+      });
+
+      var liquid = getBalances();
+
+      document.getElementById('kpiTodaySales').textContent = fmtKwd(todaySales);
+      if (document.getElementById('kpiShopsVisited')) {
+        document.getElementById('kpiShopsVisited').textContent = String(shopsVisitedCount);
+      }
+      if (document.getElementById('kpiInvoiceCountFoot')) {
+        document.getElementById('kpiInvoiceCountFoot').textContent =
+          totalInvoicesCount + (totalInvoicesCount === 1 ? ' invoice counted' : ' invoices counted');
+      }
+      document.getElementById('kpiReceivables').textContent = fmtKwd(totalReceivables);
+      document.getElementById('kpiPayables').textContent = fmtKwd(totalPayables);
+
+      document.getElementById('balCash').textContent = fmtKwd(liquid.CASH);
+      document.getElementById('balKnet').textContent = fmtKwd(liquid.KNET);
+      document.getElementById('balBank').textContent = fmtKwd(liquid.BANK);
+
+      document.getElementById('dashRecentInvoices').innerHTML = state.invoices.slice(0, 8).map(function (inv) {
+        return '<tr>' +
+          '<td><strong>' + escapeHtml(inv.number) + '</strong></td>' +
+          '<td>' + escapeHtml(inv.date) + '</td>' +
+          '<td>' + escapeHtml(inv.customer) + '</td>' +
+          '<td>' + escapeHtml(inv.salesman || '-') + '</td>' +
+          '<td>' + escapeHtml(inv.mode) + '</td>' +
+          '<td class="num">' + Number(inv.total).toFixed(3) + '</td>' +
+          '<td class="num">' + Number(inv.balance).toFixed(3) + '</td>' +
+          '<td><span class="badge badge-' + inv.status.toLowerCase() + '">' + inv.status + '</span></td>' +
+          '<td>' +
+            '<button class="btn btn-warning btn-sm" onclick="editInvoice(\'' + inv.id + '\')">Edit</button> ' +
+            '<button class="btn btn-danger btn-sm" onclick="deleteInvoice(\'' + inv.id + '\')">Delete</button> ' +
+            '<button class="btn btn-outline btn-sm" onclick="openDocumentPreview(\'INVOICE\',\'' + inv.id + '\',\'A4\')">A4 / PDF</button> ' +
+            '<button class="btn btn-outline btn-sm" onclick="openDocumentPreview(\'INVOICE\',\'' + inv.id + '\',\'80MM\')">Thermal</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);">No invoices recorded yet.</td></tr>';
+
+      renderSalesTable();
+      renderProductsTable();
+      renderContactsTable();
+      renderPartyLedgerPanel();
+
+      // Vouchers table
+      document.getElementById('vouchersTableBody').innerHTML = state.vouchers.map(function (v) {
+        return '<tr>' +
+          '<td><strong>' + escapeHtml(v.number) + '</strong></td>' +
+          '<td><span class="badge ' + (v.type === 'RECEIPT' ? 'badge-paid' : 'badge-unpaid') + '">' + v.type + '</span></td>' +
+          '<td>' + escapeHtml(v.date) + '</td>' +
+          '<td>' + escapeHtml(v.party) + '</td>' +
+          '<td>' + escapeHtml(v.account) + '</td>' +
+          '<td>' + escapeHtml(v.notes || '-') + '</td>' +
+          '<td class="num"><strong>' + Number(v.amount).toFixed(3) + '</strong></td>' +
+          '<td><button class="btn btn-danger btn-sm" onclick="deleteVoucher(\'' + v.id + '\')">Delete</button></td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No receipts or payments recorded yet.</td></tr>';
+
+      // Quotes table
+      document.getElementById('quotesTableBody').innerHTML = state.quotes.map(function (q) {
+        return '<tr>' +
+          '<td><strong>' + escapeHtml(q.number) + '</strong></td>' +
+          '<td>' + escapeHtml(q.date) + '</td>' +
+          '<td>' + escapeHtml(q.customer) + '</td>' +
+          '<td>' + escapeHtml(q.desc) + '</td>' +
+          '<td class="num">' + Number(q.amount).toFixed(3) + '</td>' +
+          '<td><span class="badge badge-draft">' + q.status + '</span></td>' +
+          '<td>' +
+            '<button class="btn btn-outline btn-sm" onclick="openDocumentPreview(\'QUOTE\',\'' + q.id + '\',\'A4\')">📄 A4 PDF / Share</button> ' +
+            (q.status !== 'INVOICED' ? '<button class="btn btn-primary btn-sm" onclick="convertQuoteToInvoice(\'' + q.id + '\')">Convert to Inv</button>' : '') +
+          '</td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No quotations yet.</td></tr>';
+
+      document.getElementById('purchasesTableBody').innerHTML = state.purchases.map(function (p) {
+        return '<tr>' +
+          '<td><strong>' + escapeHtml(p.number) + '</strong></td>' +
+          '<td>' + escapeHtml(p.date) + '</td>' +
+          '<td>' + escapeHtml(p.vendor) + '</td>' +
+          '<td>' + escapeHtml(p.desc) + '</td>' +
+          '<td class="num">' + Number(p.total).toFixed(3) + '</td>' +
+          '<td class="num">' + Number(p.balance).toFixed(3) + '</td>' +
+          '<td><span class="badge badge-' + p.status.toLowerCase() + '">' + p.status + '</span></td>' +
+          '<td>' +
+            '<button class="btn btn-warning btn-sm" onclick="editPurchase(\'' + p.id + '\')">Edit</button> ' +
+            '<button class="btn btn-danger btn-sm" onclick="deletePurchase(\'' + p.id + '\')">Delete</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);">No vendor bills yet.</td></tr>';
+
+      document.getElementById('returnsTableBody').innerHTML = state.returns.map(function (r) {
+        return '<tr><td>' + escapeHtml(r.number) + '</td><td>' + escapeHtml(r.type) + '</td><td>' + escapeHtml(r.date) + '</td><td>' + escapeHtml(r.party) + '</td><td>' + escapeHtml(r.reason) + '</td><td class="num">' + Number(r.amount).toFixed(3) + '</td></tr>';
+      }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No returns yet.</td></tr>';
+
+      document.getElementById('expensesTableBody').innerHTML = state.expenses.map(function (ex) {
+        return '<tr><td>' + escapeHtml(ex.date) + '</td><td>' + escapeHtml(ex.category) + '</td><td>' + escapeHtml(ex.account) + '</td><td>' + escapeHtml(ex.notes) + '</td><td class="num">' + Number(ex.amount).toFixed(3) + '</td><td><button class="btn btn-danger btn-sm" onclick="deleteExpense(\'' + ex.id + '\')">Delete</button></td></tr>';
+      }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No expenses yet.</td></tr>';
+
+      document.getElementById('bankTxTableBody').innerHTML = state.bankTx.map(function (tx) {
+        return '<tr><td>' + escapeHtml(tx.date) + '</td><td>' + escapeHtml(tx.account) + '</td><td>' + escapeHtml(tx.description) + '</td><td class="num">' + (tx.direction === 'IN' ? Number(tx.amount).toFixed(3) : '0.000') + '</td><td class="num">' + (tx.direction === 'OUT' ? Number(tx.amount).toFixed(3) : '0.000') + '</td><td><button class="btn btn-outline btn-sm" onclick="toggleCleared(\'' + tx.id + '\')">' + (tx.cleared ? '✓ Cleared' : 'Pending') + '</button></td></tr>';
+      }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No treasury entries yet.</td></tr>';
+    }
+
+    function renderSalesTable() {
+      var q = (document.getElementById('salesSearch').value || '').toLowerCase().trim();
+      var list = state.invoices.filter(function (inv) {
+        return !q || String(inv.number).toLowerCase().indexOf(q) !== -1 || String(inv.customer).toLowerCase().indexOf(q) !== -1 || String(inv.salesman || '').toLowerCase().indexOf(q) !== -1;
+      });
+      document.getElementById('salesTableBody').innerHTML = list.map(function (inv) {
+        return '<tr>' +
+          '<td><strong>' + escapeHtml(inv.number) + '</strong></td>' +
+          '<td>' + escapeHtml(inv.date) + '</td>' +
+          '<td>' + escapeHtml(inv.customer) + '</td>' +
+          '<td>' + escapeHtml(inv.salesman || '-') + '</td>' +
+          '<td>' + escapeHtml(inv.mode) + '</td>' +
+          '<td class="num">' + Number(inv.total).toFixed(3) + '</td>' +
+          '<td class="num">' + Number(inv.paid).toFixed(3) + '</td>' +
+          '<td class="num">' + Number(inv.balance).toFixed(3) + '</td>' +
+          '<td><span class="badge badge-' + inv.status.toLowerCase() + '">' + inv.status + '</span></td>' +
+          '<td>' +
+            '<button class="btn btn-warning btn-sm" onclick="editInvoice(\'' + inv.id + '\')">Edit</button> ' +
+            '<button class="btn btn-danger btn-sm" onclick="deleteInvoice(\'' + inv.id + '\')">Delete</button> ' +
+            '<button class="btn btn-outline btn-sm" onclick="openDocumentPreview(\'INVOICE\',\'' + inv.id + '\',\'A4\')">A4 / PDF</button> ' +
+            '<button class="btn btn-outline btn-sm" onclick="openDocumentPreview(\'INVOICE\',\'' + inv.id + '\',\'A5\')">A5</button> ' +
+            '<button class="btn btn-outline btn-sm" onclick="openDocumentPreview(\'INVOICE\',\'' + inv.id + '\',\'80MM\')">Thermal</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--muted);">No invoices found.</td></tr>';
+    }
+
+    function initDefaults() {
+      var t = todayStr();
+      ['quoteDate', 'billDate', 'returnDate', 'expDate', 'bankTxDate', 'vchDate', 'repFrom', 'repTo'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && !el.value) el.value = t;
+      });
+      document.getElementById('quoteNumber').value = String(state.settings.nextQuoteNo);
+      var qu = document.getElementById('quoteUnit');
+      if (qu && !qu.options.length) qu.innerHTML = buildUnitOptions(null, 'TRIP');
+      document.getElementById('billNumber').value = String(state.settings.nextBillNo);
+      if (document.getElementById('billLineItemsContainer') && document.getElementById('billLineItemsContainer').children.length === 0) {
+        resetBillLineItems();
+      }
+    }
+
+    try { initDefaults(); } catch (e) { console.error(e); }
+    try { refreshAll(); } catch (e) { console.error(e); try { showToast('Startup error: ' + e.message, 'error'); } catch (x) {} }
+    try { checkWeeklyAutoBackup(); } catch (e) { console.error(e); }
+  </script>
+</body>
+</html>

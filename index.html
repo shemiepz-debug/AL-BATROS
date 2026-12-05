@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Al-Batros Mobile Full View v28 (Auth + Railway Sync) — شركة مجموعة البترس لنقل البضائع</title>
+  <style>
+
+    :root {
+      --sidebar-bg: #0f172a;
+      --sidebar-hover: #1e293b;
+      --brand: #0284c7;
+      --brand-dark: #0369a1;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --radius: 12px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      padding-bottom: 74px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 262px;
+      background: var(--sidebar-bg);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      z-index: 120;
+      border-right: 1px solid #1e293b;
+    }
+
+    [dir="rtl"] .sidebar { left: auto; right: 0; border-right: none; border-left: 1px solid #1e293b; }
+
+    .sb-brand {
+      padding: 16px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sb-logo {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 3px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; overflow: hidden;
+    }
+
+    .sb-logo img, .sb-logo svg { width: 100%; height: 100%; object-fit: contain; }
+    .sb-title { font-size: 15px; font-weight: 800; color: #ffffff; }
+    .sb-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+    .sb-nav {
+      flex: 1; overflow-y: auto;
+      padding: 10px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+
+    .sb-section-lbl {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px;
+      color: #64748b; font-weight: 700; padding: 10px 10px 4px;
+    }
+
+    .nav-item {
+      background: transparent; border: none; color: #cbd5e1;
+      padding: 9px 12px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    [dir="rtl"] .nav-item { text-align: right; }
+    .nav-item:hover { background: var(--sidebar-hover); color: #ffffff; }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.22), rgba(14, 165, 233, 0.06));
+      color: #38bdf8;
+      box-shadow: inset 3px 0 0 #38bdf8;
+    }
+    [dir="rtl"] .nav-item.active { box-shadow: inset -3px 0 0 #38bdf8; }
+
+    .sb-footer {
+      padding: 11px 14px;
+      border-top: 1px solid #1e293b;
+      font-size: 11px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Workspace */
+    .workspace {
+      flex: 1;
+      margin-left: 262px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    [dir="rtl"] .workspace { margin-left: 0; margin-right: 262px; }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .page-heading { font-size: 17px; font-weight: 800; color: var(--text); }
+    .page-sub { font-size: 12px; color: var(--muted); }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      border: none; border-radius: 8px; padding: 8px 13px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; min-height: 35px;
+      transition: all 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; min-height: 29px; }
+
+    .bt-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; display: inline-block; }
+    .bt-dot.connected { background: #10b981; }
+
+    .content { padding: 18px 20px; max-width: 1400px; width: 100%; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--brand); }
+    .kpi-card.green::before { background: var(--success); }
+    .kpi-card.amber::before { background: var(--warning); }
+    .kpi-card.red::before { background: var(--danger); }
+
+    .kpi-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .kpi-val { font-size: 21px; font-weight: 800; margin-top: 6px; color: var(--text); font-variant-numeric: tabular-nums; }
+    .kpi-foot { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .card-hdr {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+
+    .card-title { font-size: 15px; font-weight: 700; color: var(--text); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .form-group { margin-bottom: 10px; }
+
+    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 13px; background: #fff; color: var(--text);
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--brand); }
+
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 9px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; font-weight: 700; color: #475569; font-size: 12px; text-transform: uppercase; }
+    tbody tr:hover { background: #f8fafc; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-paid { background: #dcfce7; color: #166534; }
+    .badge-unpaid { background: #fee2e2; color: #991b1b; }
+    .badge-partial { background: #fef3c7; color: #92400e; }
+    .badge-draft { background: #e2e8f0; color: #334155; }
+
+    /* Line Item Grid */
+    .line-row {
+      display: grid;
+      grid-template-columns: 2.7fr 0.85fr 0.85fr 1fr 1fr auto;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+      background: #f8fafc;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 860px) {
+      .sidebar { display: none; }
+      .workspace { margin-left: 0 !important; margin-right: 0 !important; }
+      .content { padding: 12px; }
+      .line-row { grid-template-columns: 1fr 1fr; }
+      .line-row .item-desc { grid-column: 1 / -1; }
+    }
+
+    @media (min-width: 861px) {
+      body { padding-bottom: 20px; }
+      .mobile-bar { display: none !important; }
+    }
+
+    .mobile-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #0f172a;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      z-index: 120; border-top: 1px solid #1e293b;
+    }
+
+    .mob-btn {
+      background: none; border: none; color: #94a3b8;
+      padding: 8px 4px; font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+    }
+    .mob-btn.active { color: #38bdf8; }
+
+    /* Searchable Customer & Vendor Dropdown Window Across All Pages */
+    .search-picker-wrap { position: relative; }
+    .cust-input-group { display: flex; gap: 6px; align-items: center; }
+    .cust-input-group input { flex: 1; }
+    .dropdown-window {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border: 1.5px solid var(--brand);
+      border-radius: 9px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      max-height: 230px;
+      overflow-y: auto;
+      z-index: 260;
+      display: none;
+    }
+    .dropdown-window.open { display: block; }
+    .dd-item {
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .dd-item:last-child { border-bottom: none; }
+    .dd-item:hover { background: #eff6ff; color: var(--brand-dark); }
+    .dd-sub { font-size: 11px; color: var(--muted); }
+    .dd-empty { padding: 10px 12px; font-size: 12px; color: var(--danger); font-weight: 600; text-align: center; }
+
+    .rule-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+
+    .ledger-layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .ledger-layout { grid-template-columns: 1fr; }
+    }
+    .mode-switch-group {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .mode-switch-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-switch-btn.active {
+      background: #ffffff;
+      color: var(--brand-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+    .party-pick-row {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.12s ease;
+    }
+    .party-pick-row:hover { background: #f8fafc; }
+    .party-pick-row.selected {
+      background: #eff6ff;
+      border-left: 4px solid var(--brand);
+    }
+    .detail-banner {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+
+    /* Mobile Slide-Out Drawer & Enhanced Mobile UX */
+    .mob-menu-btn {
+      display: none;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 36px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sb-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 140;
+    }
+    .sb-backdrop.open { display: block; }
+
+    .mob-pill-strip {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 7px 10px;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .mob-pill-strip::-webkit-scrollbar { display: none; }
+    .mob-pill {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: #334155;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mob-pill.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    @media (max-width: 860px) {
+      .mob-menu-btn { display: inline-flex; }
+      .mob-pill-strip { display: flex; }
+
+      .sidebar {
+        display: flex !important;
+        transform: translateX(-105%);
+        transition: transform 0.24s ease;
+        z-index: 150;
+        width: 272px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      }
+      [dir="rtl"] .sidebar {
+        transform: translateX(105%);
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0) !important;
+      }
+
+      .topbar {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .page-heading { font-size: 15px; }
+      .page-sub { font-size: 11px; max-width: 195px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .topbar-right { gap: 5px; }
+      .topbar-right .btn { padding: 6px 9px; font-size: 12px; min-height: 33px; }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .kpi-card { padding: 11px 12px; }
+      .kpi-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      .kpi-lbl { font-size: 10px; }
+      .kpi-val { font-size: 17px; margin-top: 4px; }
+      .kpi-foot { font-size: 10px; }
+
+      .card { padding: 13px; border-radius: 10px; }
+      .card-hdr { flex-direction: column; align-items: stretch; gap: 8px; }
+      .card-hdr input[type="text"], .card-hdr input[type="date"], .card-hdr select { width: 100% !important; }
+
+      input, select, textarea {
+        font-size: 16px !important; /* Prevents iOS/Android auto-zoom */
+        padding: 10px 11px;
+        min-height: 42px;
+      }
+
+      .btn { min-height: 38px; }
+      .btn-sm { min-height: 32px; padding: 6px 9px; }
+
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .modal-box {
+        border-radius: 16px 16px 0 0;
+        max-height: 94vh;
+        padding: 14px 12px 24px;
+        width: 100%;
+      }
+
+      /* Fit A4/A5 Invoice Sheet cleanly inside phone viewport */
+      .inv-sheet.size-a4, .inv-sheet.size-a5 {
+        padding: 10px;
+        font-size: 10px;
+      }
+      .inv-sheet .mp-en-title { font-size: 16px; }
+      .inv-sheet .mp-ar-title { font-size: 14px; }
+      .inv-sheet .mp-tagline { font-size: 9px; }
+      .inv-sheet .mp-doc-type { font-size: 12px; margin: 6px 0; }
+      .inv-sheet .mp-meta-grid { grid-template-columns: 1fr; gap: 6px; }
+      .inv-sheet .mp-meta-row, .inv-sheet .mp-meta-row-r {
+        grid-template-columns: 76px 76px 1fr;
+        font-size: 10.5px;
+      }
+      .inv-sheet .mp-table { font-size: 10px; }
+      .inv-sheet .mp-table th, .inv-sheet .mp-table td { padding: 4px 3px; }
+      .inv-sheet .mp-totals-bar { grid-template-columns: 1fr; gap: 8px; }
+      .inv-sheet .mp-terms-grid { grid-template-columns: 1fr; gap: 6px; font-size: 9.5px; }
+
+      .mobile-bar {
+        padding-bottom: env(safe-area-inset-bottom, 4px);
+      }
+      body {
+        padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none; align-items: center; justify-content: center;
+      z-index: 200; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 12px; width: 100%; max-width: 880px;
+      max-height: 93vh; overflow-y: auto; padding: 18px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Print Format Preview Containers */
+    .inv-sheet {
+      border: 1.5px solid #111827;
+      padding: 18px 20px;
+      background: #fff;
+      color: #111827;
+      font-family: Arial, Tahoma, sans-serif;
+      margin: 0 auto;
+    }
+    .inv-sheet.size-a4 { max-width: 794px; }
+    .inv-sheet.size-a5 { max-width: 560px; padding: 12px 14px; font-size: 11px; }
+    .inv-sheet.size-a5 .mp-en-title { font-size: 19px; }
+    .inv-sheet.size-a5 .mp-ar-title { font-size: 16px; }
+    .inv-sheet.size-a5 .mp-table th, .inv-sheet.size-a5 .mp-table td { padding: 4px; font-size: 10.5px; }
+
+    .thermal-sheet {
+      border: 1px dashed #334155;
+      background: #fff;
+      color: #000;
+      font-family: "Courier New", Courier, monospace;
+      margin: 0 auto;
+      padding: 12px 10px;
+      line-height: 1.35;
+    }
+    .thermal-sheet.size-80mm { width: 302px; font-size: 12px; }
+    .thermal-sheet.size-58mm { width: 220px; font-size: 10.5px; padding: 8px 6px; }
+
+    .mp-header { text-align: center; margin-bottom: 8px; }
+    .mp-ar-title { font-size: 20px; font-weight: 700; margin-bottom: 2px; direction: rtl; }
+    .mp-en-title { font-size: 25px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 3px; }
+    .mp-tagline { font-size: 11px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: #374151; }
+    .mp-doc-type { text-align: center; font-size: 15px; font-weight: 800; margin: 10px 0 8px; letter-spacing: 0.5px; }
+    .mp-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .mp-meta-box { border: 1px solid #374151; padding: 7px 10px; font-size: 12px; }
+    .mp-meta-row { display: grid; grid-template-columns: 95px 95px 1fr; gap: 4px; padding: 2px 0; align-items: center; }
+    .mp-meta-row-r { display: grid; grid-template-columns: 80px 85px 1fr; gap: 4px; padding: 2px 0; align-items: center; }
+    .mp-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 8px; }
+    .mp-table th {
+      background: #e5e7eb; border: 1px solid #374151; padding: 6px 5px;
+      text-align: center; font-weight: 700; color: #111827; line-height: 1.25; text-transform: none;
+    }
+    .mp-table td {
+      border-left: 1px solid #9ca3af; border-right: 1px solid #9ca3af; border-bottom: 1px solid #e5e7eb;
+      padding: 5px 6px; vertical-align: middle;
+    }
+    .mp-table tbody tr:last-child td { border-bottom: 1px solid #374151; }
+    .mp-totals-bar {
+      display: grid; grid-template-columns: 1.6fr 0.9fr; gap: 10px; align-items: start;
+      padding: 6px 4px 10px; border-bottom: 1px solid #374151;
+    }
+    .mp-words-en { font-size: 11.5px; font-weight: 600; margin-bottom: 4px; }
+    .mp-words-ar { font-size: 12px; font-weight: 700; direction: rtl; text-align: right; }
+    .mp-total-box {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 14px; font-weight: 800; padding: 4px 8px; border: 1px solid #374151; background: #f9fafb;
+    }
+    .mp-terms-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 10px;
+      margin-top: 8px; line-height: 1.35; color: #1f2937;
+    }
+    .mp-sig-row {
+      display: flex; justify-content: space-between; align-items: flex-end; font-size: 12px;
+      padding-top: 14px; border-bottom: 1.5px solid #111827; padding-bottom: 6px;
+    }
+    .mp-footer-addr { text-align: center; font-size: 11.5px; padding-top: 6px; line-height: 1.4; }
+
+    .toast-wrap { position: fixed; top: 68px; right: 16px; z-index: 300; display: flex; flex-direction: column; gap: 8px; max-width: 340px; }
+    .toast {
+      background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 13px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22); border-left: 4px solid #38bdf8;
+    }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.success { border-left-color: var(--success); }
+
+    @media print {
+      .sidebar, .topbar, .mobile-bar, .no-print, .toast-wrap { display: none !important; }
+      .workspace { margin: 0 !important; }
+      body { background: #fff; padding: 0; display: block; }
+      .modal-backdrop { position: static; background: none; padding: 0; display: block; }
+      .modal-box { box-shadow: none; max-height: none; max-width: 100%; padding: 0; border-radius: 0; }
+      .inv-sheet, .thermal-sheet { border: none; }
+    }
+  
+    /* Mobile-First Locked Stability Rules */
+    html, body {
+      max-width: 100vw !important;
+      overflow-x: hidden !important;
+    }
+    .workspace, .content, .section, .card {
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+    }
+    .table-wrap {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    /* Keep invoice preview locked inside mobile frame with zero sideways movement */
+    #printableArea {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden !important;
+    }
+    .inv-sheet, .inv-sheet.size-a4, .inv-sheet.size-a5 {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      overflow-x: hidden !important;
+    }
+    .mp-table {
+      width: 100% !important;
+      table-layout: auto !important;
+    }
+
+  
+    /* Fix 1: Prevent CSS Grid / Flex children from overflowing mobile screen width */
+    *, *::before, *::after {
+      min-width: 0;
+    }
+    .grid-2, .grid-3, .grid-4, .kpi-grid, .ledger-layout {
+      grid-template-columns: minmax(0, 1fr) !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    .kpi-card, .card, .detail-banner, .table-wrap, .cust-input-group, .form-group {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    /* Fix 2: Clean scrollable tables on mobile + centered empty-state rows */
+    .table-wrap {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    .table-wrap table {
+      width: max-content !important;
+      min-width: 100% !important;
+      table-layout: auto !important;
+    }
+    .table-wrap th, .table-wrap td {
+      white-space: nowrap !important;
+    }
+    .table-wrap td[colspan] {
+      text-align: center !important;
+      white-space: normal !important;
+    }
+
+    /* Fix 3: Clean mobile topbar & action buttons so nothing gets cut off at edges */
+    @media (max-width: 860px) {
+      .topbar {
+        flex-wrap: wrap !important;
+        padding: 10px 12px !important;
+      }
+      .topbar-right {
+        width: 100% !important;
+        justify-content: flex-start !important;
+        gap: 6px !important;
+      }
+      .topbar-right .btn {
+        flex: 1 1 auto !important;
+        justify-content: center !important;
+        font-size: 11.5px !important;
+        padding: 6px 8px !important;
+      }
+      .page-sub {
+        max-width: 100% !important;
+        white-space: normal !important;
+      }
+    }
+
+  
+
+    /* === AL-BATROS MOBILE FULL-VIEW REDESIGN (v25) === */
+    html, body {
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+      display: block !important;
+      padding-bottom: 78px !important;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box !important;
+      min-width: 0 !important;
+    }
+
+    /* Hide desktop sidebar by default; slide out only when .mobile-open is toggled */
+    .sidebar {
+      display: flex !important;
+      position: fixed !important;
+      top: 0 !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      width: 264px !important;
+      max-width: 82vw !important;
+      transform: translateX(-105%) !important;
+      transition: transform 0.22s ease !important;
+      z-index: 250 !important;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.35) !important;
+    }
+    [dir="rtl"] .sidebar {
+      left: auto !important;
+      right: 0 !important;
+      transform: translateX(105%) !important;
+    }
+    .sidebar.mobile-open {
+      transform: translateX(0) !important;
+    }
+
+    .workspace {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      overflow-x: hidden !important;
+    }
+
+    .topbar {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 10px 12px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+      overflow-x: hidden !important;
+    }
+
+    .topbar-top-row {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      width: 100% !important;
+    }
+
+    .mob-menu-btn {
+      display: inline-flex !important;
+      flex-shrink: 0 !important;
+    }
+
+    .page-heading {
+      font-size: 15px !important;
+      line-height: 1.25 !important;
+      word-break: break-word !important;
+    }
+
+    .page-sub {
+      font-size: 11px !important;
+      line-height: 1.25 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      max-width: 100% !important;
+    }
+
+    .topbar-right {
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+
+    .topbar-right .btn {
+      width: 100% !important;
+      padding: 6px 4px !important;
+      font-size: 11px !important;
+      min-height: 34px !important;
+      justify-content: center !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    .mob-pill-strip {
+      display: flex !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 7px 10px !important;
+      gap: 6px !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      background: #ffffff !important;
+      border-bottom: 1px solid var(--border) !important;
+    }
+
+    .content {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 10px !important;
+      margin: 0 !important;
+      overflow-x: hidden !important;
+    }
+
+    .section, .card, .card-hdr, .detail-banner, .rule-banner {
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+    }
+
+    .card {
+      padding: 12px !important;
+      margin-bottom: 12px !important;
+      border-radius: 10px !important;
+    }
+
+    .card-hdr {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+    }
+
+    .card-hdr input[type="text"],
+    .card-hdr input[type="date"],
+    .card-hdr select {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .kpi-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      margin-bottom: 12px !important;
+      width: 100% !important;
+    }
+
+    .kpi-card {
+      padding: 11px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .kpi-val {
+      font-size: 16px !important;
+      word-break: break-word !important;
+    }
+
+    .grid-2, .grid-3, .grid-4, .ledger-layout {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 10px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .line-row {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+    .line-row .item-desc {
+      grid-column: 1 / -1 !important;
+    }
+
+    input, select, textarea {
+      width: 100% !important;
+      max-width: 100% !important;
+      font-size: 15px !important;
+      padding: 9px 10px !important;
+      min-height: 40px !important;
+    }
+
+    .btn {
+      max-width: 100% !important;
+      min-height: 36px !important;
+    }
+    .btn-sm {
+      padding: 5px 8px !important;
+      font-size: 11.5px !important;
+      min-height: 30px !important;
+    }
+
+    /* Full-fit tables inside mobile screen with zero horizontal overflow */
+    .table-wrap {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+      border-radius: 8px !important;
+    }
+
+    .table-wrap table {
+      width: 100% !important;
+      max-width: 100% !important;
+      table-layout: fixed !important;
+      border-collapse: collapse !important;
+      font-size: 11px !important;
+    }
+
+    .table-wrap th,
+    .table-wrap td {
+      padding: 6px 4px !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow-wrap: anywhere !important;
+      vertical-align: middle !important;
+    }
+
+    .table-wrap th {
+      font-size: 9.5px !important;
+      letter-spacing: 0 !important;
+      line-height: 1.2 !important;
+    }
+
+    .table-wrap td .btn {
+      margin: 2px 1px !important;
+      padding: 4px 6px !important;
+      font-size: 10.5px !important;
+      min-height: 26px !important;
+    }
+
+    .table-wrap td[colspan] {
+      text-align: center !important;
+      padding: 14px 8px !important;
+      color: var(--muted) !important;
+    }
+
+    /* Modals fit cleanly inside mobile viewport */
+    .modal-backdrop {
+      padding: 8px !important;
+      align-items: center !important;
+    }
+    .modal-box {
+      width: 100% !important;
+      max-width: 100% !important;
+      max-height: 92vh !important;
+      border-radius: 12px !important;
+      padding: 12px !important;
+      overflow-x: hidden !important;
+    }
+
+    #printableArea,
+    .inv-sheet,
+    .inv-sheet.size-a4,
+    .inv-sheet.size-a5,
+    .thermal-sheet {
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+    }
+
+    .mobile-bar {
+      display: grid !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      z-index: 180 !important;
+    }
+
+
+    /* In-App Authentication / Login Gate */
+    .auth-gate-backdrop {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0369a1 100%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .auth-gate-backdrop.unlocked {
+      display: none !important;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border: 1px solid #e2e8f0;
+    }
+    .auth-brand {
+      text-align: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .auth-ar {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0369a1;
+      direction: rtl;
+      margin-bottom: 4px;
+    }
+    .auth-en {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+    .auth-sub {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    .auth-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .auth-error.show {
+      display: block;
+    }
+
+  </style>
+  <style id="dynamicPageRule"></style>
+</head>
+<body>
+
+  <!-- Built-in Login & Authentication Gate -->
+  <div class="auth-gate-backdrop" id="authGate">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-ar">شركة مجموعة البترس لنقل البضائع</div>
+        <div class="auth-en">Al-Batros Group For Goods Transport Co.</div>
+        <div class="auth-sub">Account &amp; Billing Login • KWD</div>
+      </div>
+
+      <div class="auth-error" id="authErrorBox">Invalid username or password.</div>
+
+      <form id="loginGateForm" onsubmit="handleAppLogin(event)">
+        <div class="form-group">
+          <label for="authUsername">Username</label>
+          <input type="text" id="authUsername" autocomplete="username" required placeholder="Enter username" />
+        </div>
+        <div class="form-group">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" autocomplete="current-password" required placeholder="Enter password" />
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+          <input type="checkbox" id="authRemember" checked style="width:auto; min-height:auto;" />
+          <label for="authRemember" style="margin:0; font-size:12px; font-weight:600; color:#334155;">Keep signed in on this device</label>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; min-height:42px;">🔐 Login to App</button>
+      </form>
+    </div>
+  </div>
+
+  <svg id="defaultSealSvg" style="display:none" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="100" r="94" fill="none" stroke="#0f172a" stroke-width="5"/>
+    <circle cx="100" cy="100" r="80" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+    <path d="M100 56 C94 75, 96 92, 100 114" stroke="#0f172a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M100 62 C82 54, 68 62, 63 72 C77 67, 89 67, 100 66" fill="#0f172a"/>
+    <path d="M100 62 C118 54, 132 62, 137 72 C123 67, 111 67, 100 66" fill="#0f172a"/>
+    <path d="M68 82 L132 122" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+    <path d="M132 82 L68 122" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+    <text x="100" y="25" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">مجموعة البترس لنقل البضائع</text>
+    <text x="100" y="183" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">AL-BATROS ACCOUNTS PRO</text>
+  </svg>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div class="sb-backdrop" id="sbBackdrop" onclick="closeMobileDrawer()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="appSidebar">
+    <div class="sb-brand">
+      <div class="sb-logo" id="sidebarLogoBox"></div>
+      <div>
+        <div class="sb-title" id="sbCompanyTitle">Al-Batros Pro</div>
+        <div class="sb-sub">Kuwait Transport & Trading • KWD</div>
+      </div>
+    </div>
+
+    <div class="sb-nav">
+      <div class="sb-section-lbl">Overview</div>
+      <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Executive Dashboard</button>
+
+      <div class="sb-section-lbl">Catalog & CRM</div>
+      <button class="nav-item" data-tab="products" onclick="switchTab('products')">🏷️ Products & Services</button>
+      <button class="nav-item" data-tab="contacts" onclick="switchTab('contacts')">👥 Customers & Vendors</button>
+
+      <div class="sb-section-lbl">Sales & Billing</div>
+      <button class="nav-item" data-tab="sales" onclick="switchTab('sales')">🧾 Sales Invoices</button>
+      <button class="nav-item" data-tab="quotes" onclick="switchTab('quotes')">📋 Quotations & Estimates</button>
+      <button class="nav-item" data-tab="returns" onclick="switchTab('returns')">↩️ Returns (CN / DN)</button>
+
+      <div class="sb-section-lbl">Purchasing & Fleet</div>
+      <button class="nav-item" data-tab="purchases" onclick="switchTab('purchases')">📦 Vendor Bills</button>
+      <button class="nav-item" data-tab="expenses" onclick="switchTab('expenses')">⛽ Fleet & Expenses</button>
+
+      <div class="sb-section-lbl">Treasury & System</div>
+      <button class="nav-item" data-tab="vouchers" onclick="switchTab('vouchers')">💰 Receipts & Payments</button>
+      <button class="nav-item" data-tab="party_ledger" onclick="switchTab('party_ledger')">📒 Receivable / Payable Detail</button>
+      <button class="nav-item" data-tab="banking" onclick="switchTab('banking')">🏦 Cash, KNET & Bank</button>
+      <button class="nav-item" data-tab="reports" onclick="switchTab('reports')">📈 Financial Reports</button>
+      <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">⚙️ Invoice & App Settings</button>
+    </div>
+
+    <div class="sb-footer">
+      <span>Seq: 3901</span>
+      <span id="sbAutoBackupStatus">Weekly Backup: ON</span>
+    </div>
+  </aside>
+
+  <!-- Workspace -->
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-top-row">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+          <button type="button" class="mob-menu-btn" onclick="toggleMobileDrawer()" aria-label="Open Menu">☰</button>
+          <div style="min-width:0; flex:1;">
+            <div class="page-heading" id="topPageTitle">Executive Dashboard</div>
+            <div class="page-sub" id="topCompanySub">Al-Batros Group For Goods Transport Co. • شركة مجموعة البترس لنقل البضائع</div>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-outline btn-sm" id="btTopBtn" onclick="toggleBluetoothPrinter()">
+          <span class="bt-dot" id="btDot"></span>
+          <span id="btBtnLabel">Thermal BT</span>
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="toggleLanguage()" id="langBtn">العربية</button>
+        <button class="btn btn-success btn-sm" onclick="switchTab('vouchers')">💰 Receive / Pay</button>
+        <button class="btn btn-primary btn-sm" onclick="openNewInvoiceModal()">+ New Invoice</button>
+      </div>
+    </header>
+
+    <div class="mob-pill-strip" id="mobPillStrip">
+      <button class="mob-pill active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard</button>
+      <button class="mob-pill" data-tab="sales" onclick="switchTab('sales')">🧾 Invoices</button>
+      <button class="mob-pill" data-tab="vouchers" onclick="switchTab('vouchers')">💰 Receive/Pay</button>
+      <button class="mob-pill" data-tab="party_ledger" onclick="switchTab('party_ledger')">📒 Due Report</button>
+      <button class="mob-pill" data-tab="products" onclick="switchTab('products')">🏷️ Products</button>
+      <button class="mob-pill" data-tab="contacts" onclick="switchTab('contacts')">👥 Parties</button>
+      <button class="mob-pill" data-tab="quotes" onclick="switchTab('quotes')">📋 Quotes</button>
+      <button class="mob-pill" data-tab="purchases" onclick="switchTab('purchases')">📦 Bills</button>
+      <button class="mob-pill" data-tab="expenses" onclick="switchTab('expenses')">⛽ Expenses</button>
+      <button class="mob-pill" data-tab="banking" onclick="switchTab('banking')">🏦 Bank</button>
+      <button class="mob-pill" data-tab="reports" onclick="switchTab('reports')">📈 Reports</button>
+      <button class="mob-pill" data-tab="settings" onclick="switchTab('settings')">⚙️ Settings</button>
+    </div>
+
+    <div class="toast-wrap" id="toastWrap"></div>
+
+    <main class="content">
+      <!-- 1. DASHBOARD -->
+      <section id="sec-dashboard" class="section active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-lbl">Today's Revenue</div>
+            <div class="kpi-val" id="kpiTodaySales">0.000 KWD</div>
+            <div class="kpi-foot">Net sales invoiced today</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-lbl">Shops Visited (Invoices)</div>
+            <div class="kpi-val" id="kpiShopsVisited">0</div>
+            <div class="kpi-foot" id="kpiInvoiceCountFoot">0 invoices recorded</div>
+          </div>
+          <div class="kpi-card amber">
+            <div class="kpi-lbl">Total Receivables (Incl. Opening)</div>
+            <div class="kpi-val" id="kpiReceivables">0.000 KWD</div>
+            <div class="kpi-foot">Customer invoices + opening dues</div>
+          </div>
+          <div class="kpi-card red">
+            <div class="kpi-lbl">Total Payables (Incl. Opening)</div>
+            <div class="kpi-val" id="kpiPayables">0.000 KWD</div>
+            <div class="kpi-foot">Vendor bills + opening credits</div>
+          </div>
+        </div>
+
+        <div class="card" id="dashRealtimeSyncCard">
+          <div class="card-hdr">
+            <div>
+              <div class="card-title">🔄 Real-Time Railway Sync (APK ↔ Railway)</div>
+              <div style="font-size:12px; color:var(--muted);" id="dashSyncUrlDisplay">Server: https://al-batros-production.up.railway.app</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <span class="badge badge-draft" id="dashSyncStatusBadge">Ready</span>
+              <button type="button" class="btn btn-primary btn-sm" onclick="pushStateToRealtimeSync()">⬆️ Push Now</button>
+              <button type="button" class="btn btn-success btn-sm" onclick="pullFromRealtimeSync()">⬇️ Pull Latest</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('settings')">⚙️ Sync Settings</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">Recent Sales Invoices</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="openNewInvoiceModal()">+ Create Invoice</button>
+              <button class="btn btn-success btn-sm" onclick="switchTab('vouchers')">💰 Receive / Pay</button>
+              <button class="btn btn-outline btn-sm" onclick="switchTab('products')">+ Add Product</button>
+              <button class="btn btn-outline btn-sm" onclick="switchTab('contacts')">+ Add Customer/Vendor</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Invoice #</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Salesman</th>
+                  <th>Mode</th>
+                  <th class="num">Total (KWD)</th>
+                  <th class="num">Balance (KWD)</th>
+                  <th>Status</th>
+                  <th>Print / A4 PDF</th>
+                </tr>
+              </thead>
+              <tbody id="dashRecentInvoices"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PRODUCTS & SERVICES CATALOG -->
+      <section id="sec-products" class="section">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title" id="prodFormHeading">Add Product or Transport Service</div>
+            <button type="button" class="btn btn-outline btn-sm" id="prodCancelEditBtn" style="display:none;" onclick="cancelProductEdit()">Cancel Edit</button>
+          </div>
+          <form id="productForm" onsubmit="saveProduct(event)">
+            <input type="hidden" id="prodEditId" value="" />
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Product / Service Name (English) *</label>
+                <input type="text" id="prodName" placeholder="e.g. Container Transport Jaleeb to Shuwaikh"
+                  oninput="scheduleAutoTranslateProduct()"
+                  onblur="autoTranslateProductToArabic(true)" required />
+              </div>
+              <div class="form-group">
+                <label>Arabic Translation (الاسم بالعربي - Auto)</label>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <input type="text" id="prodNameAr" dir="rtl" placeholder="الترجمة العربية التلقائية..." style="flex:1;" />
+                  <button type="button" class="btn btn-outline btn-sm" onclick="autoTranslateProductToArabic(true)">🌐 Translate</button>
+                </div>
+              </div>
+            </div>
+            <div class="grid-4">
+              <div class="form-group">
+                <label>Default Unit (الوحدة)</label>
+                <select id="prodUnit">
+                  <option value="TRIP">TRIP</option>
+                  <option value="PCS">PCS</option>
+                  <option value="CTN">CTN</option>
+                  <option value="PKT">PKT</option>
+                  <option value="TON">TON</option>
+                  <option value="HRS">HRS</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Unit Price (KWD)</label>
+                <input type="number" step="0.001" min="0" id="prodPrice" value="0.000" required />
+              </div>
+              <div class="form-group">
+                <label>Opening / Current Stock Qty</label>
+                <input type="number" step="any" id="prodStock" value="0" />
+              </div>
+              <div class="form-group">
+                <label>Category</label>
+                <input type="text" id="prodCategory" placeholder="Transport / Packaging / Goods" />
+              </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit" id="prodSubmitBtn" class="btn btn-primary btn-sm" style="min-width:190px; justify-content:center;">Save Product</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">Products & Services Master Catalog</div>
+            <input type="text" id="productSearch" placeholder="Search product name or category..." oninput="renderProductsTable()" style="width:240px;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Product / Service (English)</th>
+                  <th>Arabic Name (العربي)</th>
+                  <th>Category</th>
+                  <th>Unit</th>
+                  <th class="num">Unit Price (KWD)</th>
+                  <th class="num">Stock</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CUSTOMERS & VENDORS (With Existing Credit / Opening Receivable & Payable + Edit) -->
+      <section id="sec-contacts" class="section">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title" id="partyFormHeading">Add Customer or Vendor (With Existing Credit / Opening Balance)</div>
+            <button type="button" class="btn btn-outline btn-sm" id="partyCancelEditBtn" style="display:none;" onclick="cancelPartyEdit()">Cancel Edit</button>
+          </div>
+          <form id="partyForm" onsubmit="saveParty(event)">
+            <input type="hidden" id="partyEditId" value="" />
+            <div class="grid-4">
+              <div class="form-group"><label>Customer / Vendor Name *</label><input type="text" id="partyName" required placeholder="e.g. SAMEE" /></div>
+              <div class="form-group">
+                <label>Role *</label>
+                <select id="partyRole">
+                  <option value="Customer">Customer</option>
+                  <option value="Vendor">Vendor</option>
+                  <option value="Both">Customer & Vendor</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Mobile / WhatsApp Number</label><input type="text" id="partyPhone" placeholder="e.g. 51578364" /></div>
+              <div class="form-group"><label>Credit Limit (KWD)</label><input type="number" step="0.001" min="0" id="partyCreditLimit" value="0.000" /></div>
+            </div>
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Existing Receivable / Customer Due (KWD)</label>
+                <input type="number" step="0.001" min="0" id="partyOpeningRec" value="0.000" title="Previous unpaid balance owed by this customer" />
+              </div>
+              <div class="form-group">
+                <label>Existing Payable / Vendor Credit (KWD)</label>
+                <input type="number" step="0.001" min="0" id="partyOpeningPay" value="0.000" title="Previous unpaid credit owed to this vendor" />
+              </div>
+              <div class="form-group"><label>Address / Area (Kuwait)</label><input type="text" id="partyAddress" placeholder="e.g. Shuwaikh Industrial / Jaleeb" /></div>
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit" id="partySubmitBtn" class="btn btn-primary btn-sm" style="min-width:190px; justify-content:center;">Save Customer / Vendor</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">Customers & Vendors Directory</div>
+            <input type="text" id="partySearch" placeholder="Search name or phone..." oninput="renderContactsTable()" style="width:230px;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Role</th>
+                  <th>Phone</th>
+                  <th class="num">Credit Limit</th>
+                  <th class="num">Existing Rec.</th>
+                  <th class="num">Total Receivable</th>
+                  <th class="num">Existing Pay.</th>
+                  <th class="num">Total Payable</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="contactsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SALES INVOICES -->
+      <section id="sec-sales" class="section">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">Sales Invoices Register</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="salesSearch" placeholder="Search invoice #, customer, salesman..." oninput="renderSalesTable()" style="width:240px;" />
+              <button class="btn btn-primary btn-sm" onclick="openNewInvoiceModal()">+ Create Invoice</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Number</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Salesman</th>
+                  <th>Mode</th>
+                  <th class="num">Total (KWD)</th>
+                  <th class="num">Paid (KWD)</th>
+                  <th class="num">Balance (KWD)</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="salesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. QUOTATIONS & ESTIMATES (With Search Button & Dropdown Window for Customer) -->
+      <section id="sec-quotes" class="section">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title" id="quoteFormHeading">Create Quotation / Estimate</div>
+            <button type="button" class="btn btn-outline btn-sm" id="quoteCancelEditBtn" style="display:none;" onclick="cancelQuoteEdit()">Cancel Edit</button>
+          </div>
+          <form id="quoteForm" onsubmit="saveQuote(event)">
+            <input type="hidden" id="quoteEditId" value="" />
+            <div class="grid-3">
+              <div class="form-group"><label>Quote Number</label><input type="text" id="quoteNumber" required /></div>
+              <div class="form-group"><label>Date</label><input type="date" id="quoteDate" required /></div>
+              <div class="form-group search-picker-wrap" id="quoteCustPickerWrap">
+                <label>Customer Name *</label>
+                <div class="cust-input-group">
+                  <input type="text" id="quoteCustomer" autocomplete="off" required placeholder="Search customer..."
+                    onfocus="openPartyDropdown('quoteCustomer', 'quoteCustDropdown', 'CUSTOMER')"
+                    oninput="filterPartyDropdown('quoteCustomer', 'quoteCustDropdown', 'CUSTOMER')" />
+                  <button type="button" class="btn btn-primary btn-sm" onclick="togglePartyDropdown('quoteCustomer', 'quoteCustDropdown', 'CUSTOMER')">🔍 Search</button>
+                </div>
+                <div class="dropdown-window" id="quoteCustDropdown"></div>
+              </div>
+            </div>
+            <div class="grid-4">
+              <div class="form-group">
+                <label>Select Product / Service</label>
+                <input type="text" id="quoteItemDesc" list="itemsDatalist" oninput="autofillQuoteProduct()" required placeholder="Pick or type description..." />
+              </div>
+              <div class="form-group"><label>Unit</label><input type="text" id="quoteUnit" value="TRIP" /></div>
+              <div class="form-group"><label>Qty</label><input type="number" step="any" min="0.01" id="quoteQty" value="1" required /></div>
+              <div class="form-group"><label>Unit Rate (KWD)</label><input type="number" step="0.001" min="0" id="quoteRate" value="0.000" required /></div>
+            </div>
+            <button type="submit" id="quoteSubmitBtn" class="btn btn-primary btn-sm">Save Quotation</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Quotations & Estimates (A4 PDF Share & Convert)</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Quote #</th><th>Date</th><th>Customer</th><th>Description</th><th class="num">Amount (KWD)</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="quotesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PURCHASES & VENDOR BILLS (With Search Button & Dropdown Window for Vendor) -->
+      <section id="sec-purchases" class="section">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title" id="billFormHeading">Record Vendor Bill / Purchase</div>
+            <button type="button" class="btn btn-outline btn-sm" id="billCancelEditBtn" style="display:none;" onclick="cancelPurchaseEdit()">Cancel Edit</button>
+          </div>
+          <form id="purchaseForm" onsubmit="savePurchase(event)">
+            <input type="hidden" id="billEditId" value="" />
+            <div class="grid-4">
+              <div class="form-group"><label>Bill Number</label><input type="text" id="billNumber" required /></div>
+              <div class="form-group"><label>Date</label><input type="date" id="billDate" required /></div>
+              <div class="form-group search-picker-wrap" id="billVendorPickerWrap">
+                <label>Vendor / Supplier *</label>
+                <div class="cust-input-group">
+                  <input type="text" id="billVendor" autocomplete="off" required placeholder="Search vendor..."
+                    onfocus="openPartyDropdown('billVendor', 'billVendorDropdown', 'VENDOR')"
+                    oninput="filterPartyDropdown('billVendor', 'billVendorDropdown', 'VENDOR')" />
+                  <button type="button" class="btn btn-primary btn-sm" onclick="togglePartyDropdown('billVendor', 'billVendorDropdown', 'VENDOR')">🔍 Search</button>
+                </div>
+                <div class="dropdown-window" id="billVendorDropdown"></div>
+              </div>
+              <div class="form-group">
+                <label>Payment Account</label>
+                <select id="billPaidAccount">
+                  <option value="UNPAID">Unpaid (Credit Bill)</option>
+                  <option value="CASH">Cash Drawer</option>
+                  <option value="KNET">KNET Terminal</option>
+                  <option value="BANK">Corporate Bank</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label style="margin:0;">Bill Items (Description, Unit, Qty, Rate)</label>
+                <button type="button" class="btn btn-outline btn-sm" onclick="addBillLineItem()">+ Add Item</button>
+              </div>
+              <div id="billLineItemsContainer"></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--border); flex-wrap:wrap; gap:10px;">
+              <div style="font-size:15px; font-weight:800;">Bill Total: <span id="billLiveTotal">0.000</span> KWD</div>
+              <button type="submit" id="billSubmitBtn" class="btn btn-primary btn-sm">Save Vendor Bill</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Vendor Bills Ledger</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Bill #</th><th>Date</th><th>Vendor</th><th>Details</th><th class="num">Total (KWD)</th><th class="num">Balance (KWD)</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="purchasesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. RETURNS (With Search Button & Dropdown Window for Customer / Vendor) -->
+      <section id="sec-returns" class="section">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Sales Return (CN) & Purchase Return (DN)</div></div>
+          <form id="returnForm" onsubmit="saveReturn(event)">
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Return Type</label>
+                <select id="returnType">
+                  <option value="SALES_RETURN">Sales Return (Credit Note - CN)</option>
+                  <option value="PURCHASE_RETURN">Purchase Return (Debit Note - DN)</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Date</label><input type="date" id="returnDate" required /></div>
+              <div class="form-group search-picker-wrap" id="returnPartyPickerWrap">
+                <label>Customer / Vendor Name *</label>
+                <div class="cust-input-group">
+                  <input type="text" id="returnParty" autocomplete="off" required placeholder="Search customer or vendor..."
+                    onfocus="openPartyDropdown('returnParty', 'returnPartyDropdown', 'ALL')"
+                    oninput="filterPartyDropdown('returnParty', 'returnPartyDropdown', 'ALL')" />
+                  <button type="button" class="btn btn-primary btn-sm" onclick="togglePartyDropdown('returnParty', 'returnPartyDropdown', 'ALL')">🔍 Search</button>
+                </div>
+                <div class="dropdown-window" id="returnPartyDropdown"></div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Invoice Ref / Reason</label><input type="text" id="returnReason" required /></div>
+              <div class="form-group"><label>Return Amount (KWD)</label><input type="number" step="0.001" min="0.001" id="returnAmount" value="0.000" required /></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Record Return</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Returns Register</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Note #</th><th>Type</th><th>Date</th><th>Party</th><th>Reason</th><th class="num">Amount (KWD)</th></tr></thead>
+              <tbody id="returnsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. EXPENSES -->
+      <section id="sec-expenses" class="section">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Record Fleet & Operational Expense</div></div>
+          <form id="expenseForm" onsubmit="saveExpense(event)">
+            <div class="grid-3">
+              <div class="form-group"><label>Date</label><input type="date" id="expDate" required /></div>
+              <div class="form-group">
+                <label>Expense Category</label>
+                <select id="expCategory">
+                  <option value="Fuel & Diesel">Fuel & Diesel</option>
+                  <option value="Vehicle Maintenance">Vehicle Maintenance</option>
+                  <option value="Driver Allowance">Driver Allowance</option>
+                  <option value="Port & Customs">Port & Customs</option>
+                  <option value="Office & Rent">Office & Rent</option>
+                  <option value="Other Expense">Other Expense</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Paid From</label>
+                <select id="expAccount">
+                  <option value="CASH">Cash Drawer</option>
+                  <option value="KNET">KNET Terminal</option>
+                  <option value="BANK">Corporate Bank</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Notes / Truck Plate #</label><input type="text" id="expNotes" /></div>
+              <div class="form-group"><label>Amount (KWD)</label><input type="number" step="0.001" min="0.001" id="expAmount" value="0.000" required /></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Save Expense</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Expenses History</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Category</th><th>Account</th><th>Notes</th><th class="num">Amount (KWD)</th><th>Action</th></tr></thead>
+              <tbody id="expensesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. RECEIPTS & PAYMENTS VOUCHERS (New Module) -->
+      <section id="sec-vouchers" class="section">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title" id="vchFormHeading">Record Customer Receipt (IN) or Vendor Payment (OUT)</div>
+            <button type="button" class="btn btn-outline btn-sm" id="vchCancelEditBtn" style="display:none;" onclick="cancelVoucherEdit()">Cancel Edit</button>
+          </div>
+          <form id="voucherForm" onsubmit="saveVoucher(event)">
+            <input type="hidden" id="vchEditId" value="" />
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Voucher Type *</label>
+                <select id="vchType" onchange="onVoucherTypeChange()">
+                  <option value="RECEIPT">Receive Payment from Customer (+ IN)</option>
+                  <option value="PAYMENT">Make Payment to Vendor (- OUT)</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Date *</label><input type="date" id="vchDate" required /></div>
+              <div class="form-group search-picker-wrap" id="vchPartyPickerWrap">
+                <label id="vchPartyLabel">Customer *</label>
+                <div class="cust-input-group">
+                  <input type="text" id="vchParty" autocomplete="off" required placeholder="Search customer or vendor..."
+                    onfocus="openVoucherPartyDropdown()"
+                    oninput="filterVoucherPartyDropdown()" />
+                  <button type="button" class="btn btn-primary btn-sm" onclick="toggleVoucherPartyDropdown()">🔍 Search</button>
+                </div>
+                <div class="dropdown-window" id="vchPartyDropdown"></div>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Cash / Bank Account *</label>
+                <select id="vchAccount">
+                  <option value="CASH">Cash Drawer (نقداً)</option>
+                  <option value="KNET">KNET Terminal (كي نت)</option>
+                  <option value="BANK">Corporate Bank (تحويل بنكي)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Amount (KWD) *</label>
+                <input type="number" step="0.001" min="0.001" id="vchAmount" value="0.000" required />
+              </div>
+              <div class="form-group">
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div id="vchPartyLiveBalance" style="font-size:13px; font-weight:700; color:var(--brand-dark);">Select a party to see current due balance</div>
+              <button type="submit" id="vchSubmitBtn" class="btn btn-success btn-sm" style="min-width:190px; justify-content:center;">Save Receipt / Payment</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Receipts & Payments Register</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Voucher #</th>
+                  <th>Type</th>
+                  <th>Date</th>
+                  <th>Customer / Vendor</th>
+                  <th>Account</th>
+                  <th>Notes</th>
+                  <th class="num">Amount (KWD)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="vouchersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- DETAILED RECEIVABLE & PAYABLE PANEL BY CUSTOMER OR VENDOR -->
+      <section id="sec-party_ledger" class="section">
+        <div class="card">
+          <div class="card-hdr">
+            <div>
+              <div class="card-title">Detailed Receivable &amp; Payable Report Panel</div>
+              <div style="font-size:12px; color:var(--muted);">Inspect opening credit, bills/invoices, receipts/payments, and net balance per customer or vendor</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <div class="mode-switch-group">
+                <button type="button" id="plBtnCustomer" class="mode-switch-btn active" onclick="setPartyLedgerMode('CUSTOMER')">Receivable by Customer</button>
+                <button type="button" id="plBtnVendor" class="mode-switch-btn" onclick="setPartyLedgerMode('VENDOR')">Payable by Vendor</button>
+              </div>
+              <button class="btn btn-success btn-sm" onclick="switchTab('vouchers')">💰 Record Receipt / Payment</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" style="margin-bottom:14px;">
+            <div class="kpi-card">
+              <div class="kpi-lbl" id="plSumOpenLbl">Opening Customer Due</div>
+              <div class="kpi-val" id="plSumOpen">0.000 KWD</div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-lbl" id="plSumBilledLbl">Total Invoiced</div>
+              <div class="kpi-val" id="plSumBilled">0.000 KWD</div>
+            </div>
+            <div class="kpi-card amber">
+              <div class="kpi-lbl" id="plSumSettledLbl">Total Received</div>
+              <div class="kpi-val" id="plSumSettled">0.000 KWD</div>
+            </div>
+            <div class="kpi-card red">
+              <div class="kpi-lbl" id="plSumNetLbl">Net Receivable Due</div>
+              <div class="kpi-val" id="plSumNet">0.000 KWD</div>
+            </div>
+          </div>
+
+          <div class="ledger-layout">
+            <!-- Left Party Selector List -->
+            <div style="border:1px solid var(--border); border-radius:10px; background:#fff; overflow:hidden;">
+              <div style="padding:10px; border-bottom:1px solid var(--border); background:#f8fafc;">
+                <input type="text" id="plSearchInput" placeholder="Filter by name or phone..." oninput="renderPartyLedgerPanel()" />
+              </div>
+              <div id="plPartyList" style="max-height:440px; overflow-y:auto;"></div>
+            </div>
+
+            <!-- Right Detailed Statement Breakdown -->
+            <div style="border:1px solid var(--border); border-radius:10px; background:#fff; padding:14px;">
+              <div class="detail-banner" id="plSelectedBanner">
+                <div>
+                  <div style="font-size:15px; font-weight:800;" id="plDetailName">Select a Customer or Vendor</div>
+                  <div style="font-size:12px; color:var(--muted);" id="plDetailMeta">Choose an entry from the list to view detailed bills, payments, and running balance</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:11px; color:var(--muted); font-weight:700;">NET BALANCE DUE</div>
+                  <div style="font-size:18px; font-weight:800; color:var(--danger);" id="plDetailNetDue">0.000 KWD</div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Type / Ref</th>
+                      <th>Description / Notes</th>
+                      <th class="num" id="plColDebit">Debit / Billed (+)</th>
+                      <th class="num" id="plColCredit">Credit / Settled (-)</th>
+                      <th class="num">Running Due</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="plDetailRowsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+          <div class="card">
+            <div class="card-hdr"><div class="card-title">Login &amp; Password Security</div></div>
+            <form id="authSecurityForm" onsubmit="saveAuthCredentials(event)">
+              <div class="grid-2">
+                <div class="form-group">
+                  <label>Login Username</label>
+                  <input type="text" id="setAuthUser" required />
+                </div>
+                <div class="form-group">
+                  <label>Login Password</label>
+                  <input type="password" id="setAuthPass" required />
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+                <button type="submit" class="btn btn-primary btn-sm">Update Login Credentials</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="lockAppNow()">🔒 Lock Screen Now</button>
+              </div>
+            </form>
+          </div>
+
+      </section>
+
+      <!-- 10. BANKING -->
+      <section id="sec-banking" class="section">
+        <div class="kpi-grid">
+          <div class="kpi-card green"><div class="kpi-lbl">Cash Drawer</div><div class="kpi-val" id="balCash">0.000 KWD</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">KNET Terminal</div><div class="kpi-val" id="balKnet">0.000 KWD</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Corporate Bank</div><div class="kpi-val" id="balBank">0.000 KWD</div></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Direct Cash / Bank Adjustment Entry</div></div>
+          <form id="bankTxForm" onsubmit="saveBankTx(event)">
+            <div class="grid-3">
+              <div class="form-group"><label>Date</label><input type="date" id="bankTxDate" required /></div>
+              <div class="form-group">
+                <label>Account</label>
+                <select id="bankTxAccount">
+                  <option value="CASH">Cash Drawer</option>
+                  <option value="KNET">KNET Terminal</option>
+                  <option value="BANK">Corporate Bank</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Direction</label>
+                <select id="bankTxDir">
+                  <option value="IN">Deposit / Receipt (+)</option>
+                  <option value="OUT">Withdrawal / Payment (-)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Description</label><input type="text" id="bankTxDesc" required /></div>
+              <div class="form-group"><label>Amount (KWD)</label><input type="number" step="0.001" min="0.001" id="bankTxAmount" value="0.000" required /></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Record Entry</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Treasury Ledger</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Account</th><th>Description</th><th class="num">In (+)</th><th class="num">Out (-)</th><th>Reconcile</th></tr></thead>
+              <tbody id="bankTxTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. REPORTS -->
+      <section id="sec-reports" class="section">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">Period Financial Statement</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="date" id="repFrom" />
+              <input type="date" id="repTo" />
+              <button class="btn btn-primary btn-sm" onclick="renderReports()">Run Report</button>
+              <button class="btn btn-outline btn-sm" onclick="exportInvoicesCsv()">Export CSV</button>
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card green"><div class="kpi-lbl">Period Sales</div><div class="kpi-val" id="repSales">0.000 KWD</div></div>
+            <div class="kpi-card red"><div class="kpi-lbl">Purchases + Expenses</div><div class="kpi-val" id="repCosts">0.000 KWD</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Net Operating Result</div><div class="kpi-val" id="repNet">0.000 KWD</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. SETTINGS & FULL INVOICE CONTENT EDITOR -->
+      <section id="sec-settings" class="section">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-hdr"><div class="card-title">Edit All Invoice Content, Header, Terms & Footer</div></div>
+            <form id="settingsForm" onsubmit="saveSettings(event)">
+              <div class="grid-2">
+                <div class="form-group"><label>Company Name (English)</label><input type="text" id="setCompanyEn" required /></div>
+                <div class="form-group"><label>Company Name (Arabic)</label><input type="text" id="setCompanyAr" dir="rtl" required /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Header Subtitle / Activity</label><input type="text" id="setTaglineEn" required /></div>
+              </div>
+              <div class="form-group"><label>Footer Address (English)</label><input type="text" id="setAddressEn" required /></div>
+              <div class="form-group"><label>Footer Address (Arabic)</label><input type="text" id="setAddressAr" dir="rtl" required /></div>
+              <div class="grid-3">
+                <div class="form-group"><label>Phone Numbers</label><input type="text" id="setPhones" required /></div>
+                <div class="form-group"><label>Next Invoice #</label><input type="number" id="setNextInvNo" min="1" required /></div>
+                <div class="form-group">
+                  <label>Default Print Size</label>
+                  <select id="setDefaultPrintSize">
+                    <option value="A4">A4 Standard (210 x 297 mm)</option>
+                    <option value="A5">A5 Half-Page (148 x 210 mm)</option>
+                    <option value="80MM">Thermal 80mm Receipt</option>
+                    <option value="58MM">Thermal 58mm Receipt</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Invoice Return Policy / Terms (English - 3 Lines)</label>
+                <textarea id="setTermsEn" rows="3"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Invoice Return Policy / Terms (Arabic - 3 Lines)</label>
+                <textarea id="setTermsAr" rows="3" dir="rtl"></textarea>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Cash Invoice Title (EN)</label><input type="text" id="setCashInvTitleEn" /></div>
+                <div class="form-group"><label>Cash Invoice Title (AR)</label><input type="text" id="setCashInvTitleAr" dir="rtl" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Credit Invoice Title (EN)</label><input type="text" id="setCreditInvTitleEn" /></div>
+                <div class="form-group"><label>Credit Invoice Title (AR)</label><input type="text" id="setCreditInvTitleAr" dir="rtl" /></div>
+              </div>
+              <div class="grid-3">
+                <div class="form-group"><label>Total Box Label</label><input type="text" id="setTotalLabelBilingual" /></div>
+                <div class="form-group"><label>Footer Page Label</label><input type="text" id="setFooterPageLabel" /></div>
+                <div class="form-group"><label>Signature Label</label><input type="text" id="setSignatureLabel" /></div>
+              </div>
+              <div class="form-group"><label>Company Logo / Seal Image</label><input type="file" id="logoUpload" accept="image/*" onchange="handleLogoUpload(event)" /></div>
+              <button type="submit" class="btn btn-primary btn-sm">Save All Invoice & Company Settings</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><div class="card-title">Weekly Auto-Backup & Restore Center</div></div>
+
+            <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:12px; margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong>Real-Time App &amp; Website Sync (PocketBase / REST)</strong>
+                <span class="badge badge-draft" id="rtSyncBadge">Offline / Local</span>
+              </div>
+              <div class="form-group">
+                <label>Backend / PocketBase / Sync URL (HTTPS or VPN IP)</label>
+                <input type="text" id="setSyncUrl" placeholder="e.g. https://your-db.example.com or http://100.x.y.z:8090" />
+              </div>
+              <div class="form-group">
+                <label>Auth Token / Collection Key (Optional)</label>
+                <input type="password" id="setSyncToken" placeholder="Optional bearer / sync key" />
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="saveAndTestRealtimeSync()">🔗 Connect &amp; Sync Now</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="pullFromRealtimeSync()">⬇️ Pull Latest</button>
+              </div>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <strong>Weekly Auto-Backup Scheduler</strong>
+                <select id="setAutoBackupEnabled" onchange="toggleAutoBackupSetting()" style="width:140px;">
+                  <option value="true">Enabled (Every 7 Days)</option>
+                  <option value="false">Disabled</option>
+                </select>
+              </div>
+              <div style="font-size:12px; color:var(--muted);" id="autoBackupMetaText">Last Auto-Backup: Never</div>
+              <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-success btn-sm" onclick="runAutoBackupNow(true)">💾 Run & Download Weekly Backup Now</button>
+                <button class="btn btn-outline btn-sm" onclick="restoreInternalSnapshot()">♻️ Restore Last Internal Snapshot</button>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button class="btn btn-outline" onclick="downloadJsonBackup()">Download Manual Backup (JSON)</button>
+              <label class="btn btn-outline" style="justify-content:center; cursor:pointer;">
+                Import Backup File (JSON)
+                <input type="file" accept=".json" style="display:none" onchange="restoreJsonBackup(event)" />
+              </label>
+              <button class="btn btn-danger" onclick="resetAllData()">Reset All Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Bar -->
+  <nav class="mobile-bar" id="mobileBottomBar">
+    <button class="mob-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span>📊</span><span>Home</span></button>
+    <button class="mob-btn" onclick="openNewInvoiceModal()"><span>🧾</span><span>+ Invoice</span></button>
+    <button class="mob-btn" data-tab="vouchers" onclick="switchTab('vouchers')"><span>💰</span><span>Pay/Rec</span></button>
+    <button class="mob-btn" data-tab="party_ledger" onclick="switchTab('party_ledger')"><span>📒</span><span>Ledger</span></button>
+    <button class="mob-btn" onclick="toggleMobileDrawer()"><span>☰</span><span>More</span></button>
+  </nav>
+
+  <!-- Create Invoice Modal -->
+  <div class="modal-backdrop" id="invoiceModal">
+    <div class="modal-box">
+      <div class="card-hdr">
+        <div class="card-title" id="invModalTitle">Create New Sales Invoice</div>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('invoiceModal')">✕ Close</button>
+      </div>
+
+      <div class="rule-banner">
+        <span>🔒 Strict Rule: Only registered <strong>Customers</strong> &amp; <strong>Products</strong> can be selected for invoicing.</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('invoiceModal'); switchTab('contacts');">+ Add Customer</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('invoiceModal'); switchTab('products');">+ Add Product</button>
+        </div>
+      </div>
+
+      <form id="invoiceForm" onsubmit="saveInvoice(event)">
+        <input type="hidden" id="invEditId" value="" />
+        <div class="grid-3">
+          <div class="form-group"><label>Invoice No (رقم الفاتورة)</label><input type="text" id="invNumber" required /></div>
+          <div class="form-group"><label>Date (التاريخ)</label><input type="date" id="invDate" required /></div>
+          <div class="form-group">
+            <label>Invoice Type</label>
+            <select

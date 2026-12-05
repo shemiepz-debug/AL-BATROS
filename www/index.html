@@ -1998,6 +1998,101 @@
         <div class="grid-3">
           <div class="form-group"><label>Invoice No (رقم الفاتورة)</label><input type="text" id="invNumber" required /></div>
           <div class="form-group"><label>Date (التاريخ)</label><input type="date" id="invDate" required /></div>
-          <div class="form-group">
-            <label>Invoice Type</label>
-            <select
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('invoiceModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  var DEF_USER="admin", DEF_PASS="123456789";
+  var LS=window.localStorage;
+  function get(k,d){try{var v=LS.getItem(k);return v===null?d:v;}catch(e){return d;}}
+  function set(k,v){try{LS.setItem(k,v);}catch(e){}}
+  function $(id){return document.getElementById(id);}
+  function creds(){return {u:get("albatros_auth_user",DEF_USER),p:get("albatros_auth_pass",DEF_PASS)};}
+
+  function toast(msg){
+    var w=$("toastWrap"); if(!w){alert(msg);return;}
+    var d=document.createElement("div"); d.className="toast"; d.textContent=msg;
+    d.style.cssText="background:#0f172a;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:8px;";
+    w.appendChild(d); setTimeout(function(){d.remove();},3000);
+  }
+  window.toast=toast;
+
+  /* ---------- Login ---------- */
+  function unlock(){ $("authGate").classList.add("unlocked"); }
+  function lock(){ $("authGate").classList.remove("unlocked"); $("authPassword").value=""; }
+  window.handleAppLogin=function(e){
+    e.preventDefault();
+    var u=$("authUsername").value.trim(), p=$("authPassword").value, c=creds();
+    if(u===c.u && p===c.p){
+      $("authErrorBox").classList.remove("show");
+      if($("authRemember").checked) set("albatros_auth_session","1"); else try{LS.removeItem("albatros_auth_session");}catch(x){}
+      unlock();
+    } else { $("authErrorBox").classList.add("show"); }
+  };
+  window.lockAppNow=function(){ try{LS.removeItem("albatros_auth_session");}catch(x){} lock(); };
+  window.saveAuthCredentials=function(e){
+    e.preventDefault();
+    var u=$("setAuthUser").value.trim(), p=$("setAuthPass").value;
+    if(!u||!p){toast("Enter username and password");return;}
+    set("albatros_auth_user",u); set("albatros_auth_pass",p);
+    $("setAuthPass").value=""; toast("Login credentials updated");
+  };
+
+  /* ---------- Navigation ---------- */
+  window.switchTab=function(tab){
+    var secs=document.querySelectorAll(".section");
+    for(var i=0;i<secs.length;i++) secs[i].classList.toggle("active", secs[i].id==="sec-"+tab);
+    var nav=document.querySelectorAll(".nav-item");
+    for(var j=0;j<nav.length;j++) nav[j].classList.toggle("active", nav[j].getAttribute("data-tab")===tab);
+    set("albatros_last_tab",tab); closeMobileDrawer(); window.scrollTo(0,0);
+  };
+  window.toggleMobileDrawer=function(){
+    $("appSidebar").classList.toggle("mobile-open"); $("sbBackdrop").classList.toggle("open");
+  };
+  window.closeMobileDrawer=function(){
+    $("appSidebar").classList.remove("mobile-open"); $("sbBackdrop").classList.remove("open");
+  };
+  window.openModal=function(id){var m=$(id); if(m) m.classList.add("open");};
+  window.closeModal=function(id){var m=$(id); if(m) m.classList.remove("open");};
+  window.openNewInvoiceModal=function(){
+    var f=$("invoiceForm"); if(f) f.reset(); window.openModal("invoiceModal");
+  };
+
+  /* ---------- Language ---------- */
+  window.toggleLanguage=function(){
+    var h=document.documentElement; h.dir=(h.dir==="rtl")?"ltr":"rtl"; set("albatros_dir",h.dir);
+  };
+
+  /* ---------- Not yet implemented: safe placeholders ---------- */
+  ["saveVoucher","saveReturn","saveQuote","savePurchase","saveProduct","saveParty",
+   "saveInvoice","saveExpense","saveBankTx","saveSettings"].forEach(function(n){
+    window[n]=function(e){ if(e&&e.preventDefault) e.preventDefault(); toast("Not available yet: "+n); };
+  });
+  ["pullFromRealtimeSync","pushStateToRealtimeSync","saveAndTestRealtimeSync","runAutoBackupNow",
+   "restoreInternalSnapshot","resetAllData","renderReports","exportInvoicesCsv","downloadJsonBackup",
+   "toggleBluetoothPrinter","cancelVoucherEdit","scheduleAutoTranslateProduct","renderSalesTable",
+   "renderProductsTable","renderPartyLedgerPanel","renderContactsTable","filterVoucherPartyDropdown",
+   "filterPartyDropdown","autofillQuoteProduct","toggleVoucherPartyDropdown","togglePartyDropdown",
+   "setPartyLedgerMode"].forEach(function(n){
+    window[n]=function(){ if(n.indexOf("render")!==0&&n.indexOf("filter")!==0&&n.indexOf("schedule")!==0&&n.indexOf("autofill")!==0) toast("Not available yet: "+n); };
+  });
+
+  /* ---------- Startup ---------- */
+  document.addEventListener("DOMContentLoaded",function(){
+    if(get("albatros_dir","ltr")==="rtl") document.documentElement.dir="rtl";
+    var uEl=$("setAuthUser"); if(uEl) uEl.value=creds().u;
+    window.switchTab(get("albatros_last_tab","dashboard"));
+    if(get("albatros_auth_session","")==="1") unlock();
+  });
+})();
+</script>
+</body>
+</html>

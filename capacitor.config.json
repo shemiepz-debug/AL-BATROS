@@ -1,9 +1,5 @@
 {
-  "appId": "com.albatros.accounts",
-  "appName": "Al-Batros Accounts",
-  "webDir": "www",
-  "bundledWebRuntime": false,
-  "android": {
-    "allowMixedContent": true
-  }
+  "appId": "com.albatros.accountspro",
+  "appName": "Al-Batros Accounts Pro",
+  "webDir": "www"
 }

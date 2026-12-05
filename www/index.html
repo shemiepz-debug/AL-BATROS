@@ -1071,11 +1071,11 @@
       <form id="loginGateForm" onsubmit="handleAppLogin(event)">
         <div class="form-group">
           <label for="authUsername">Username</label>
-          <input type="text" id="authUsername" autocomplete="username" required placeholder="Enter username" />
+          <input type="text" id="authUsername" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="Enter username" />
         </div>
         <div class="form-group">
           <label for="authPassword">Password</label>
-          <input type="password" id="authPassword" autocomplete="current-password" required placeholder="Enter password" />
+          <input type="password" id="authPassword" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="Enter password" />
         </div>
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
           <input type="checkbox" id="authRemember" checked style="width:auto; min-height:auto;" />
@@ -2011,7 +2011,7 @@
   window.handleAppLogin=function(e){
     e.preventDefault();
     var u=$("authUsername").value.trim(), p=$("authPassword").value, c=creds();
-    if(u===c.u && p===c.p){
+    if(u.toLowerCase()===c.u.toLowerCase() && p.trim()===c.p){
       $("authErrorBox").classList.remove("show");
       if($("authRemember").checked) set("albatros_auth_session","1"); else try{LS.removeItem("albatros_auth_session");}catch(x){}
       unlock();

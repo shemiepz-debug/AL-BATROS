@@ -11,18 +11,20 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
+      # Capacitor 9 CLI requires Node >= 24
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '24'
 
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
+      # Capacitor 9 Android project compiles with Java 21
+      - name: Setup Java 21
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Prepare web assets in www
         run: |
@@ -31,6 +33,15 @@ jobs:
             cp -f index.html www/index.html
           elif [ -f "albatros_accounts_mobile_v25.html" ]; then
             cp -f albatros_accounts_mobile_v25.html www/index.html
+          else
+            # Fallback: use the first .html file found in the repo root
+            first_html=$(ls -1 *.html 2>/dev/null | head -n 1 || true)
+            if [ -n "$first_html" ]; then
+              cp -f "$first_html" www/index.html
+            else
+              echo "::error::No HTML file found in repo root. Add index.html"
+              exit 1
+            fi
           fi
           ls -la www
 
@@ -39,7 +50,7 @@ jobs:
           if [ ! -f "package.json" ]; then
             npm init -y
           fi
-          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          npm install --no-save @capacitor/core@^9 @capacitor/cli@^9 @capacitor/android@^9
           if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
             npx cap init "Al-Batros Accounts Pro" com.albatros.accountspro --web-dir www
           fi
@@ -52,10 +63,10 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: Al-Batros-Mobile-Pro-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk

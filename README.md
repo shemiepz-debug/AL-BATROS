@@ -1,9 +1,30 @@
-# Al-Batros Accounts — GitHub Actions APK Build
+# Al-Batros v6 with real-time sync
 
-## How to Build the APK on GitHub (Zero Local Setup Needed)
-1. Create a new repository on **GitHub** (e.g., `al-batros-accounts`).
-2. Extract this ZIP and upload **all files and folders** (including `.github/workflows/build-apk.yml`, `package.json`, `capacitor.config.json`, and `www/index.html`) to the root of your GitHub repository.
-3. Open the **Actions** tab in your GitHub repository.
-4. Click **Build Al-Batros Accounts Android APK** (or wait for the automatic run triggered by your upload/push to finish).
-5. Once the workflow shows a green checkmark, scroll down to **Artifacts** and download **`Al-Batros-Accounts-APK`** (`app-debug.apk`).
-6. Install `app-debug.apk` directly on your Android phone or tablet.
+## Before you start
+- On every phone and browser that already holds data: Settings > Download backup. Keep the files.
+- Keep a copy of whatever is deployed on Railway now, including any database, so you can roll back.
+- If your current Railway service has its own server code or database, do NOT overwrite it. Create a second service to test first.
+
+## Deploy on Railway
+1. Put the contents of this folder at the root of the GitHub repository your service deploys from.
+2. In the service, add a Volume with mount path /data. The server will not start without it.
+3. Add the variables ADMIN_PASSWORD (8+ characters, new and private) and, if wanted, ADMIN_USER (default: admin).
+4. Keep a single replica, then deploy. Check https://al-batros-production.up.railway.app/api/health
+
+## First sign-in
+1. Sign in as Admin on the phone with the most complete data and wait for "Synced".
+2. Sign in on the other phones. Their records are added; if a record exists in both, the server copy wins.
+3. Create staff accounts again under Add New Staff.
+
+## Android APK
+Copy public/index.html into the Capacitor web folder (usually www), then:
+    npm install @capacitor/filesystem @capacitor/share
+    npx cap sync android
+and build the APK again. The APK connects to the Railway address above.
+
+## Behaviour
+- Works offline and syncs when the connection returns.
+- If two devices use the same invoice number, the later one is renumbered. Check the number before sharing invoices made offline.
+- If two devices edit the same record, the first to reach the server wins; the other is told to redo the change.
+- Forgot the Admin password: set a new ADMIN_PASSWORD and ADMIN_RESET=1, deploy, then remove ADMIN_RESET.
+- Daily copies of the database (14 days) are kept on the same Volume. Also download backups to somewhere else.

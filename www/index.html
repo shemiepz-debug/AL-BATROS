@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Al-Batros Mobile Full View v28 (Auth + Railway Sync) — شركة مجموعة البترس لنقل البضائع</title>
+  <title>Al-Batros Mobile Full View v28 (Auth) — شركة مجموعة البترس لنقل البضائع</title>
   <style>
 
     :root {
@@ -1208,21 +1208,6 @@
           </div>
         </div>
 
-        <div class="card" id="dashRealtimeSyncCard">
-          <div class="card-hdr">
-            <div>
-              <div class="card-title">🔄 Real-Time Railway Sync (APK ↔ Railway)</div>
-              <div style="font-size:12px; color:var(--muted);" id="dashSyncUrlDisplay">Server: https://al-batros-production.up.railway.app</div>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <span class="badge badge-draft" id="dashSyncStatusBadge">Ready</span>
-              <button type="button" class="btn btn-primary btn-sm" onclick="pushStateToRealtimeSync()">⬆️ Push Now</button>
-              <button type="button" class="btn btn-success btn-sm" onclick="pullFromRealtimeSync()">⬇️ Pull Latest</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('settings')">⚙️ Sync Settings</button>
-            </div>
-          </div>
-        </div>
-
         <div class="card">
           <div class="card-hdr">
             <div class="card-title">Recent Sales Invoices</div>
@@ -1917,27 +1902,22 @@
             </form>
           </div>
 
-          <div class="card">
-            <div class="card-hdr"><div class="card-title">Weekly Auto-Backup & Restore Center</div></div>
-
-            <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:12px; margin-bottom:12px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <strong>Real-Time App &amp; Website Sync (PocketBase / REST)</strong>
-                <span class="badge badge-draft" id="rtSyncBadge">Offline / Local</span>
-              </div>
-              <div class="form-group">
-                <label>Backend / PocketBase / Sync URL (HTTPS or VPN IP)</label>
-                <input type="text" id="setSyncUrl" placeholder="e.g. https://your-db.example.com or http://100.x.y.z:8090" />
-              </div>
-              <div class="form-group">
-                <label>Auth Token / Collection Key (Optional)</label>
-                <input type="password" id="setSyncToken" placeholder="Optional bearer / sync key" />
-              </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" onclick="saveAndTestRealtimeSync()">🔗 Connect &amp; Sync Now</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="pullFromRealtimeSync()">⬇️ Pull Latest</button>
+            <div class="card" id="dashRealtimeSyncCard">
+              <div class="card-hdr">
+                <div>
+                  <div class="card-title">🔄 Real-Time Railway Sync (APK ↔ Railway)</div>
+                  <div style="font-size:12px; color:var(--muted);" id="dashSyncUrlDisplay">Server: https://al-batros-production.up.railway.app</div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <span class="badge badge-draft" id="dashSyncStatusBadge">Ready</span>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="pushStateToRealtimeSync()">⬆️ Push Now</button>
+                  <button type="button" class="btn btn-success btn-sm" onclick="pullFromRealtimeSync()">⬇️ Pull Latest</button>
+                </div>
               </div>
             </div>
+
+          <div class="card">
+            <div class="card-hdr"><div class="card-title">Weekly Auto-Backup & Restore Center</div></div>
 
             <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:12px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -2076,7 +2056,7 @@
    "saveInvoice","saveExpense","saveBankTx","saveSettings"].forEach(function(n){
     window[n]=function(e){ if(e&&e.preventDefault) e.preventDefault(); toast("Not available yet: "+n); };
   });
-  ["pullFromRealtimeSync","pushStateToRealtimeSync","saveAndTestRealtimeSync","runAutoBackupNow",
+  ["pullFromRealtimeSync","pushStateToRealtimeSync","runAutoBackupNow",
    "restoreInternalSnapshot","resetAllData","renderReports","exportInvoicesCsv","downloadJsonBackup",
    "toggleBluetoothPrinter","cancelVoucherEdit","scheduleAutoTranslateProduct","renderSalesTable",
    "renderProductsTable","renderPartyLedgerPanel","renderContactsTable","filterVoucherPartyDropdown",

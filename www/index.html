@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Al-Batros Accounts Pro v19 — شركة مجموعة البترس لنقل البضائع</title>
+  <title>Al-Batros Mobile Full View v25 — شركة مجموعة البترس لنقل البضائع</title>
   <style>
+
     :root {
       --sidebar-bg: #0f172a;
       --sidebar-hover: #1e293b;
@@ -591,7 +592,6 @@
       display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 10px;
       margin-top: 8px; line-height: 1.35; color: #1f2937;
     }
-    .mp-cheque-note { text-align: center; font-size: 11px; font-weight: 700; margin: 10px 0 14px; }
     .mp-sig-row {
       display: flex; justify-content: space-between; align-items: flex-end; font-size: 12px;
       padding-top: 14px; border-bottom: 1.5px solid #111827; padding-bottom: 6px;
@@ -614,7 +614,380 @@
       .modal-box { box-shadow: none; max-height: none; max-width: 100%; padding: 0; border-radius: 0; }
       .inv-sheet, .thermal-sheet { border: none; }
     }
-  </style>
+  
+    /* Mobile-First Locked Stability Rules */
+    html, body {
+      max-width: 100vw !important;
+      overflow-x: hidden !important;
+    }
+    .workspace, .content, .section, .card {
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+    }
+    .table-wrap {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    /* Keep invoice preview locked inside mobile frame with zero sideways movement */
+    #printableArea {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden !important;
+    }
+    .inv-sheet, .inv-sheet.size-a4, .inv-sheet.size-a5 {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      overflow-x: hidden !important;
+    }
+    .mp-table {
+      width: 100% !important;
+      table-layout: auto !important;
+    }
+
+  
+    /* Fix 1: Prevent CSS Grid / Flex children from overflowing mobile screen width */
+    *, *::before, *::after {
+      min-width: 0;
+    }
+    .grid-2, .grid-3, .grid-4, .kpi-grid, .ledger-layout {
+      grid-template-columns: minmax(0, 1fr) !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    .kpi-card, .card, .detail-banner, .table-wrap, .cust-input-group, .form-group {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    /* Fix 2: Clean scrollable tables on mobile + centered empty-state rows */
+    .table-wrap {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    .table-wrap table {
+      width: max-content !important;
+      min-width: 100% !important;
+      table-layout: auto !important;
+    }
+    .table-wrap th, .table-wrap td {
+      white-space: nowrap !important;
+    }
+    .table-wrap td[colspan] {
+      text-align: center !important;
+      white-space: normal !important;
+    }
+
+    /* Fix 3: Clean mobile topbar & action buttons so nothing gets cut off at edges */
+    @media (max-width: 860px) {
+      .topbar {
+        flex-wrap: wrap !important;
+        padding: 10px 12px !important;
+      }
+      .topbar-right {
+        width: 100% !important;
+        justify-content: flex-start !important;
+        gap: 6px !important;
+      }
+      .topbar-right .btn {
+        flex: 1 1 auto !important;
+        justify-content: center !important;
+        font-size: 11.5px !important;
+        padding: 6px 8px !important;
+      }
+      .page-sub {
+        max-width: 100% !important;
+        white-space: normal !important;
+      }
+    }
+
+  
+
+    /* === AL-BATROS MOBILE FULL-VIEW REDESIGN (v25) === */
+    html, body {
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+      display: block !important;
+      padding-bottom: 78px !important;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box !important;
+      min-width: 0 !important;
+    }
+
+    /* Hide desktop sidebar by default; slide out only when .mobile-open is toggled */
+    .sidebar {
+      display: flex !important;
+      position: fixed !important;
+      top: 0 !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      width: 264px !important;
+      max-width: 82vw !important;
+      transform: translateX(-105%) !important;
+      transition: transform 0.22s ease !important;
+      z-index: 250 !important;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.35) !important;
+    }
+    [dir="rtl"] .sidebar {
+      left: auto !important;
+      right: 0 !important;
+      transform: translateX(105%) !important;
+    }
+    .sidebar.mobile-open {
+      transform: translateX(0) !important;
+    }
+
+    .workspace {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      overflow-x: hidden !important;
+    }
+
+    .topbar {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 10px 12px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+      overflow-x: hidden !important;
+    }
+
+    .topbar-top-row {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      width: 100% !important;
+    }
+
+    .mob-menu-btn {
+      display: inline-flex !important;
+      flex-shrink: 0 !important;
+    }
+
+    .page-heading {
+      font-size: 15px !important;
+      line-height: 1.25 !important;
+      word-break: break-word !important;
+    }
+
+    .page-sub {
+      font-size: 11px !important;
+      line-height: 1.25 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      max-width: 100% !important;
+    }
+
+    .topbar-right {
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+
+    .topbar-right .btn {
+      width: 100% !important;
+      padding: 6px 4px !important;
+      font-size: 11px !important;
+      min-height: 34px !important;
+      justify-content: center !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    .mob-pill-strip {
+      display: flex !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 7px 10px !important;
+      gap: 6px !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      background: #ffffff !important;
+      border-bottom: 1px solid var(--border) !important;
+    }
+
+    .content {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 10px !important;
+      margin: 0 !important;
+      overflow-x: hidden !important;
+    }
+
+    .section, .card, .card-hdr, .detail-banner, .rule-banner {
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+    }
+
+    .card {
+      padding: 12px !important;
+      margin-bottom: 12px !important;
+      border-radius: 10px !important;
+    }
+
+    .card-hdr {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+    }
+
+    .card-hdr input[type="text"],
+    .card-hdr input[type="date"],
+    .card-hdr select {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .kpi-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      margin-bottom: 12px !important;
+      width: 100% !important;
+    }
+
+    .kpi-card {
+      padding: 11px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .kpi-val {
+      font-size: 16px !important;
+      word-break: break-word !important;
+    }
+
+    .grid-2, .grid-3, .grid-4, .ledger-layout {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 10px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .line-row {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+    .line-row .item-desc {
+      grid-column: 1 / -1 !important;
+    }
+
+    input, select, textarea {
+      width: 100% !important;
+      max-width: 100% !important;
+      font-size: 15px !important;
+      padding: 9px 10px !important;
+      min-height: 40px !important;
+    }
+
+    .btn {
+      max-width: 100% !important;
+      min-height: 36px !important;
+    }
+    .btn-sm {
+      padding: 5px 8px !important;
+      font-size: 11.5px !important;
+      min-height: 30px !important;
+    }
+
+    /* Full-fit tables inside mobile screen with zero horizontal overflow */
+    .table-wrap {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+      border-radius: 8px !important;
+    }
+
+    .table-wrap table {
+      width: 100% !important;
+      max-width: 100% !important;
+      table-layout: fixed !important;
+      border-collapse: collapse !important;
+      font-size: 11px !important;
+    }
+
+    .table-wrap th,
+    .table-wrap td {
+      padding: 6px 4px !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow-wrap: anywhere !important;
+      vertical-align: middle !important;
+    }
+
+    .table-wrap th {
+      font-size: 9.5px !important;
+      letter-spacing: 0 !important;
+      line-height: 1.2 !important;
+    }
+
+    .table-wrap td .btn {
+      margin: 2px 1px !important;
+      padding: 4px 6px !important;
+      font-size: 10.5px !important;
+      min-height: 26px !important;
+    }
+
+    .table-wrap td[colspan] {
+      text-align: center !important;
+      padding: 14px 8px !important;
+      color: var(--muted) !important;
+    }
+
+    /* Modals fit cleanly inside mobile viewport */
+    .modal-backdrop {
+      padding: 8px !important;
+      align-items: center !important;
+    }
+    .modal-box {
+      width: 100% !important;
+      max-width: 100% !important;
+      max-height: 92vh !important;
+      border-radius: 12px !important;
+      padding: 12px !important;
+      overflow-x: hidden !important;
+    }
+
+    #printableArea,
+    .inv-sheet,
+    .inv-sheet.size-a4,
+    .inv-sheet.size-a5,
+    .thermal-sheet {
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+    }
+
+    .mobile-bar {
+      display: grid !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      z-index: 180 !important;
+    }
+
+</style>
   <style id="dynamicPageRule"></style>
 </head>
 <body>
@@ -677,11 +1050,13 @@
   <!-- Workspace -->
   <div class="workspace">
     <header class="topbar">
-      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-        <button type="button" class="mob-menu-btn" onclick="toggleMobileDrawer()" aria-label="Open Menu">☰</button>
-        <div style="min-width:0;">
-          <div class="page-heading" id="topPageTitle">Executive Dashboard</div>
-          <div class="page-sub" id="topCompanySub">Al-Batros Group For Goods Transport Co. • شركة مجموعة البترس لنقل البضائع</div>
+      <div class="topbar-top-row">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+          <button type="button" class="mob-menu-btn" onclick="toggleMobileDrawer()" aria-label="Open Menu">☰</button>
+          <div style="min-width:0; flex:1;">
+            <div class="page-heading" id="topPageTitle">Executive Dashboard</div>
+            <div class="page-sub" id="topCompanySub">Al-Batros Group For Goods Transport Co. • شركة مجموعة البترس لنقل البضائع</div>
+          </div>
         </div>
       </div>
       <div class="topbar-right">
@@ -800,10 +1175,7 @@
                   <option value="TRIP">TRIP</option>
                   <option value="PCS">PCS</option>
                   <option value="CTN">CTN</option>
-                  <option value="BNDL">BNDL</option>
                   <option value="PKT">PKT</option>
-                  <option value="LTR">LTR</option>
-                  <option value="KG">KG</option>
                   <option value="TON">TON</option>
                   <option value="HRS">HRS</option>
                 </select>
@@ -820,11 +1192,6 @@
                 <label>Category</label>
                 <input type="text" id="prodCategory" placeholder="Transport / Packaging / Goods" />
               </div>
-            </div>
-            <div class="form-group" style="margin-bottom:12px;">
-              <label>Other units this product can be BOUGHT / SOLD in (optional) &mdash; e.g. 1 CTN = 12 PCS with its own price</label>
-              <div id="prodUnitRows"></div>
-              <button type="button" class="btn btn-outline btn-sm" onclick="addProdUnitRow()">+ Add another unit</button>
             </div>
             <div style="display:flex; justify-content:flex-end;">
               <button type="submit" id="prodSubmitBtn" class="btn btn-primary btn-sm" style="min-width:190px; justify-content:center;">Save Product</button>
@@ -957,8 +1324,12 @@
       <!-- 5. QUOTATIONS & ESTIMATES (With Search Button & Dropdown Window for Customer) -->
       <section id="sec-quotes" class="section">
         <div class="card">
-          <div class="card-hdr"><div class="card-title">Create Quotation / Estimate</div></div>
+          <div class="card-hdr">
+            <div class="card-title" id="quoteFormHeading">Create Quotation / Estimate</div>
+            <button type="button" class="btn btn-outline btn-sm" id="quoteCancelEditBtn" style="display:none;" onclick="cancelQuoteEdit()">Cancel Edit</button>
+          </div>
           <form id="quoteForm" onsubmit="saveQuote(event)">
+            <input type="hidden" id="quoteEditId" value="" />
             <div class="grid-3">
               <div class="form-group"><label>Quote Number</label><input type="text" id="quoteNumber" required /></div>
               <div class="form-group"><label>Date</label><input type="date" id="quoteDate" required /></div>
@@ -978,11 +1349,11 @@
                 <label>Select Product / Service</label>
                 <input type="text" id="quoteItemDesc" list="itemsDatalist" oninput="autofillQuoteProduct()" required placeholder="Pick or type description..." />
               </div>
-              <div class="form-group"><label>Unit</label><select id="quoteUnit" onchange="onQuoteUnitChange()"></select></div>
+              <div class="form-group"><label>Unit</label><input type="text" id="quoteUnit" value="TRIP" /></div>
               <div class="form-group"><label>Qty</label><input type="number" step="any" min="0.01" id="quoteQty" value="1" required /></div>
               <div class="form-group"><label>Unit Rate (KWD)</label><input type="number" step="0.001" min="0" id="quoteRate" value="0.000" required /></div>
             </div>
-            <button type="submit" class="btn btn-primary btn-sm">Save Quotation</button>
+            <button type="submit" id="quoteSubmitBtn" class="btn btn-primary btn-sm">Save Quotation</button>
           </form>
         </div>
         <div class="card">
@@ -1146,9 +1517,11 @@
       <section id="sec-vouchers" class="section">
         <div class="card">
           <div class="card-hdr">
-            <div class="card-title">Record Customer Receipt (IN) or Vendor Payment (OUT)</div>
+            <div class="card-title" id="vchFormHeading">Record Customer Receipt (IN) or Vendor Payment (OUT)</div>
+            <button type="button" class="btn btn-outline btn-sm" id="vchCancelEditBtn" style="display:none;" onclick="cancelVoucherEdit()">Cancel Edit</button>
           </div>
           <form id="voucherForm" onsubmit="saveVoucher(event)">
+            <input type="hidden" id="vchEditId" value="" />
             <div class="grid-3">
               <div class="form-group">
                 <label>Voucher Type *</label>
@@ -1183,13 +1556,11 @@
                 <input type="number" step="0.001" min="0.001" id="vchAmount" value="0.000" required />
               </div>
               <div class="form-group">
-                <label>Reference / Cheque / Notes</label>
-                <input type="text" id="vchNotes" placeholder="e.g. Cash collection / Cheque #..." />
               </div>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
               <div id="vchPartyLiveBalance" style="font-size:13px; font-weight:700; color:var(--brand-dark);">Select a party to see current due balance</div>
-              <button type="submit" class="btn btn-success btn-sm" style="min-width:190px; justify-content:center;">Save Receipt / Payment</button>
+              <button type="submit" id="vchSubmitBtn" class="btn btn-success btn-sm" style="min-width:190px; justify-content:center;">Save Receipt / Payment</button>
             </div>
           </form>
         </div>
@@ -1373,7 +1744,6 @@
               </div>
               <div class="grid-2">
                 <div class="form-group"><label>Header Subtitle / Activity</label><input type="text" id="setTaglineEn" required /></div>
-                <div class="form-group"><label>Cheque Payee Name</label><input type="text" id="setChequePayee" required /></div>
               </div>
               <div class="form-group"><label>Footer Address (English)</label><input type="text" id="setAddressEn" required /></div>
               <div class="form-group"><label>Footer Address (Arabic)</label><input type="text" id="setAddressAr" dir="rtl" required /></div>
@@ -1418,6 +1788,26 @@
 
           <div class="card">
             <div class="card-hdr"><div class="card-title">Weekly Auto-Backup & Restore Center</div></div>
+
+            <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:12px; margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong>Real-Time App &amp; Website Sync (PocketBase / REST)</strong>
+                <span class="badge badge-draft" id="rtSyncBadge">Offline / Local</span>
+              </div>
+              <div class="form-group">
+                <label>Backend / PocketBase / Sync URL (HTTPS or VPN IP)</label>
+                <input type="text" id="setSyncUrl" placeholder="e.g. https://your-db.example.com or http://100.x.y.z:8090" />
+              </div>
+              <div class="form-group">
+                <label>Auth Token / Collection Key (Optional)</label>
+                <input type="password" id="setSyncToken" placeholder="Optional bearer / sync key" />
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="saveAndTestRealtimeSync()">🔗 Connect &amp; Sync Now</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="pullFromRealtimeSync()">⬇️ Pull Latest</button>
+              </div>
+            </div>
+
             <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:12px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                 <strong>Weekly Auto-Backup Scheduler</strong>
@@ -1551,7 +1941,15 @@
   <datalist id="itemsDatalist"></datalist>
 
   <script>
-    var STORAGE_KEY = 'albatros_accounts_pro_v19';
+    window.addEventListener('error', function (ev) {
+      try {
+        if (typeof showToast === 'function' && ev && ev.message) {
+          // Keep UI responsive without freezing touch
+        }
+      } catch (e) {}
+    });
+
+    var STORAGE_KEY = 'albatros_accounts_mobile_v25';
     var WEEKLY_SNAP_KEY = 'albatros_weekly_snapshot_v3';
 
     var DEFAULT_STATE = {
@@ -1563,7 +1961,6 @@
         addressEn: 'Jaleeb - Al-Shuyoukh, Block 1 - Saud Saad Al-Salahi Complex, 1st Floor - Office 17',
         addressAr: 'جليب الشيوخ - قطعة ١، مجمع سعود سعد الصلاحي، الدور الأول - مكتب ١٧',
         phones: '99417500 - 65143959',
-        chequePayee: 'Al-Batros Group For Goods Transport Co.',
         termsEn: 'Original invoice must be produced for sales return.\nGoods cannot be returned after 14 days from the date of invoice.\nReturn goods and packing should be same as display condition at the time of purchase.',
         termsAr: 'يلزم إصدار الفاتورة الأصلية لمرتجع المبيعات.\nلا يمكن إرجاع البضاعة بعد 14 يوم من تاريخ الفاتورة.\nحالة البضاعة والعبوات المرتجعة يجب أن تطابق نفس الحالة المعروضة وقت الشراء.',
         footerPageLabel: '1/1 | Page',
@@ -1613,155 +2010,9 @@
 
     function deepCopy(o) { return JSON.parse(JSON.stringify(o)); }
 
-    /* ---------------- UNITS (PCS, CTN, BNDL, PKT, LTR, KG ...) ---------------- */
-    var UNIT_LIST = ['PCS', 'CTN', 'BNDL', 'PKT', 'LTR', 'KG', 'TRIP', 'TON', 'HRS'];
-
-    function getProductUnits(p) {
-      if (!p) return [];
-      var base = String(p.unit || 'PCS').toUpperCase();
-      var out = [{ unit: base, factor: 1, price: Number(p.price || 0) }];
-      (Array.isArray(p.units) ? p.units : []).forEach(function (u) {
-        var name = String(u.unit || '').toUpperCase();
-        var f = Number(u.factor) > 0 ? Number(u.factor) : 1;
-        if (!name || out.some(function (o) { return o.unit === name; })) return;
-        var pr = Number(u.price) > 0 ? Number(u.price) : Number((Number(p.price || 0) * f).toFixed(3));
-        out.push({ unit: name, factor: f, price: pr });
-      });
-      return out;
-    }
-
-    function unitFactor(prod, unit) {
-      if (!prod) return 1;
-      var u = String(unit || '').toUpperCase();
-      var hit = getProductUnits(prod).filter(function (x) { return x.unit === u; })[0];
-      return hit ? hit.factor : 1;
-    }
-
-    function unitPrice(prod, unit) {
-      if (!prod) return 0;
-      var u = String(unit || '').toUpperCase();
-      var hit = getProductUnits(prod).filter(function (x) { return x.unit === u; })[0];
-      return hit ? hit.price : Number(prod.price || 0);
-    }
-
-    /* quantity in the product's BASE unit (used for stock in / out) */
-    function stockQty(desc, unit, qty) {
-      var prod = findProductByName(desc);
-      return Number(qty || 0) * unitFactor(prod, unit);
-    }
-
-    function buildUnitOptions(prod, selected) {
-      var names = prod ? getProductUnits(prod).map(function (x) { return x.unit; }) : UNIT_LIST.slice();
-      var sel = String(selected || '').toUpperCase();
-      if (sel && names.indexOf(sel) === -1) names.unshift(sel);
-      if (!sel) sel = names[0];
-      return names.map(function (n) {
-        return '<option value="' + escapeHtml(n) + '"' + (n === sel ? ' selected' : '') + '>' + escapeHtml(n) + '</option>';
-      }).join('');
-    }
-
-    function unitSummary(p) {
-      var us = getProductUnits(p);
-      if (us.length <= 1) return us.length ? us[0].unit : '-';
-      return us[0].unit + ' (+ ' + us.slice(1).map(function (u) { return u.unit + '=' + u.factor + ' ' + us[0].unit; }).join(', ') + ')';
-    }
-
-    function onUnitChange(selectEl) {
-      var row = selectEl.closest('.line-row');
-      if (!row) return;
-      var prod = findProductByName(row.querySelector('.item-desc').value);
-      if (prod) row.querySelector('.item-rate').value = unitPrice(prod, selectEl.value).toFixed(3);
-      if (selectEl.closest('#billLineItemsContainer')) recalcBillForm(); else recalcInvoiceModal();
-    }
-
-    /* product form: extra unit rows */
-    function addProdUnitRow(unit, factor, price) {
-      var box = document.getElementById('prodUnitRows');
-      if (!box) return;
-      var row = document.createElement('div');
-      row.className = 'prod-unit-row';
-      row.style.cssText = 'display:flex; gap:6px; align-items:center; margin-bottom:6px; flex-wrap:wrap;';
-      var opts = UNIT_LIST.map(function (n) {
-        return '<option value="' + n + '"' + (n === String(unit || 'CTN').toUpperCase() ? ' selected' : '') + '>' + n + '</option>';
-      }).join('');
-      row.innerHTML =
-        '<select class="pu-unit" style="width:90px;">' + opts + '</select>' +
-        '<span>=</span>' +
-        '<input type="number" step="any" min="0.0001" class="pu-factor" placeholder="How many base units" value="' + (factor || '') + '" style="width:120px;" />' +
-        '<span class="pu-base-lbl">base unit</span>' +
-        '<input type="number" step="0.001" min="0" class="pu-price" placeholder="Price (KWD)" value="' + (price ? Number(price).toFixed(3) : '') + '" style="width:110px;" />' +
-        '<button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove();">✕</button>';
-      box.appendChild(row);
-    }
-
-    function setProdUnitRows(list) {
-      var box = document.getElementById('prodUnitRows');
-      if (box) box.innerHTML = '';
-      (list || []).forEach(function (u) { addProdUnitRow(u.unit, u.factor, u.price); });
-    }
-
-    function collectProdUnits() {
-      var base = document.getElementById('prodUnit').value;
-      var out = [];
-      document.querySelectorAll('#prodUnitRows .prod-unit-row').forEach(function (row) {
-        var u = row.querySelector('.pu-unit').value;
-        var f = parseFloat(row.querySelector('.pu-factor').value) || 0;
-        var pr = parseFloat(row.querySelector('.pu-price').value) || 0;
-        if (!u || u === base || f <= 0) return;
-        if (out.some(function (o) { return o.unit === u; })) return;
-        out.push({ unit: u, factor: f, price: Number(pr.toFixed(3)) });
-      });
-      return out;
-    }
-
-    /* ---------------- ANDROID APK (Capacitor) helpers ---------------- */
-    function isNativeApp() {
-      try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; }
-    }
-
-    function blobToBase64(blob) {
-      return new Promise(function (resolve, reject) {
-        var r = new FileReader();
-        r.onload = function () { resolve(String(r.result).split(',')[1] || ''); };
-        r.onerror = function () { reject(new Error('read failed')); };
-        r.readAsDataURL(blob);
-      });
-    }
-
-    /* Saves/shares a file. In the APK this opens the Android share sheet (Save to Files, WhatsApp, Drive...) */
-    async function saveOrShareFile(filename, blob) {
-      if (isNativeApp()) {
-        try {
-          var P = window.Capacitor.Plugins;
-          var b64 = await blobToBase64(blob);
-          var w = await P.Filesystem.writeFile({ path: filename, data: b64, directory: 'CACHE' });
-          await P.Share.share({ title: filename, url: w.uri, dialogTitle: 'Save or share ' + filename });
-          return true;
-        } catch (e) {
-          var m = String((e && e.message) || e);
-          if (/cancel/i.test(m)) return true;
-          showToast('Could not save file: ' + m, 'error');
-          return false;
-        }
-      }
-      var a = document.createElement('a');
-      var url = URL.createObjectURL(blob);
-      a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      return true;
-    }
-
-    window.addEventListener('error', function (ev) {
-      try { showToast('Error: ' + (ev && ev.message ? ev.message : 'unknown'), 'error'); } catch (e) {}
-    });
-    window.addEventListener('unhandledrejection', function (ev) {
-      try { showToast('Error: ' + (ev && ev.reason && ev.reason.message ? ev.reason.message : 'task failed'), 'error'); } catch (e) {}
-    });
-
     function loadState() {
       try {
-        var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('albatros_accounts_pro_v18') || localStorage.getItem('albatros_accounts_pro_v17') || localStorage.getItem('albatros_accounts_pro_v16') || localStorage.getItem('albatros_accounts_pro_v15') || localStorage.getItem('albatros_accounts_pro_v14') || localStorage.getItem('albatros_accounts_pro_v13') || localStorage.getItem('albatros_accounts_pro_v12') || localStorage.getItem('albatros_accounts_pro_v11') || localStorage.getItem('albatros_accounts_pro_v10') || localStorage.getItem('albatros_accounts_pro_v9') || localStorage.getItem('albatros_accounts_pro_v8') || localStorage.getItem('albatros_accounts_pro_v7') || localStorage.getItem('albatros_accounts_pro_v6') || localStorage.getItem('albatros_accounts_pro_v5') || localStorage.getItem('albatros_accounts_pro_v4');
+        var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('albatros_accounts_mobile_v24') || localStorage.getItem('albatros_accounts_mobile_v23') || localStorage.getItem('albatros_accounts_mobile_v22') || localStorage.getItem('albatros_accounts_mobile_v21') || localStorage.getItem('albatros_accounts_pro_v20') || localStorage.getItem('albatros_accounts_pro_v19') || localStorage.getItem('albatros_accounts_pro_v18') || localStorage.getItem('albatros_accounts_pro_v17') || localStorage.getItem('albatros_accounts_pro_v16') || localStorage.getItem('albatros_accounts_pro_v15') || localStorage.getItem('albatros_accounts_pro_v14') || localStorage.getItem('albatros_accounts_pro_v13') || localStorage.getItem('albatros_accounts_pro_v12') || localStorage.getItem('albatros_accounts_pro_v11') || localStorage.getItem('albatros_accounts_pro_v10') || localStorage.getItem('albatros_accounts_pro_v9') || localStorage.getItem('albatros_accounts_pro_v8') || localStorage.getItem('albatros_accounts_pro_v7') || localStorage.getItem('albatros_accounts_pro_v6') || localStorage.getItem('albatros_accounts_pro_v5') || localStorage.getItem('albatros_accounts_pro_v4');
         if (!raw) return deepCopy(DEFAULT_STATE);
         var p = JSON.parse(raw);
         var base = deepCopy(DEFAULT_STATE);
@@ -1779,6 +2030,7 @@
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (state.settings && state.settings.syncUrl) { pushStateToRealtimeSync(); }
       refreshAll();
     }
 
@@ -1812,7 +2064,10 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         if (downloadFile) {
           var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-          saveOrShareFile('AlBatros-Weekly-AutoBackup-' + todayStr() + '.json', blob);
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'AlBatros-Weekly-AutoBackup-' + todayStr() + '.json';
+          a.click();
           showToast('Weekly backup saved & downloaded.', 'success');
         } else {
           showToast('Weekly auto-backup snapshot updated.', 'success');
@@ -2144,11 +2399,7 @@
       if (/[\u0600-\u06FF]/.test(clean)) return clean;
       try {
         var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q=' + encodeURIComponent(clean);
-        if (typeof navigator.onLine === 'boolean' && !navigator.onLine) return offlineTranslateEnToAr(clean);
-        var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-        var tmo = setTimeout(function () { if (ctrl) ctrl.abort(); }, 2500);
-        var resp = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
-        clearTimeout(tmo);
+        var resp = await fetch(url);
         if (resp.ok) {
           var data = await resp.json();
           if (data && data[0] && Array.isArray(data[0])) {
@@ -2190,18 +2441,17 @@
       if (editId) {
         var existing = state.products.find(function (p) { return p.id === editId; });
         if (existing) {
-          existing.name = name; existing.nameAr = nameAr; existing.unit = unit; existing.units = collectProdUnits();
+          existing.name = name; existing.nameAr = nameAr; existing.unit = unit;
           existing.price = price; existing.stock = stock; existing.category = category;
         }
         cancelProductEdit();
         showToast('Product updated.', 'success');
       } else {
         var idx = state.products.findIndex(function (p) { return p.name.toLowerCase() === name.toLowerCase(); });
-        var prodObj = { id: 'PRD-' + Date.now(), name: name, nameAr: nameAr, unit: unit, units: collectProdUnits(), price: price, stock: stock, category: category };
+        var prodObj = { id: 'PRD-' + Date.now(), name: name, nameAr: nameAr, unit: unit, price: price, stock: stock, category: category };
         if (idx >= 0) state.products[idx] = prodObj;
         else state.products.unshift(prodObj);
         document.getElementById('productForm').reset();
-        setProdUnitRows([]);
         document.getElementById('prodNameAr').dataset.autoFilled = 'true';
         document.getElementById('prodPrice').value = '0.000';
         showToast('Product saved.', 'success');
@@ -2219,7 +2469,6 @@
       document.getElementById('prodNameAr').value = p.nameAr || '';
       document.getElementById('prodNameAr').dataset.autoFilled = p.nameAr ? 'false' : 'true';
       document.getElementById('prodUnit').value = p.unit || 'TRIP';
-      setProdUnitRows(p.units || []);
       document.getElementById('prodPrice').value = Number(p.price || 0).toFixed(3);
       document.getElementById('prodStock').value = p.stock || 0;
       document.getElementById('prodCategory').value = p.category || '';
@@ -2232,7 +2481,6 @@
     function cancelProductEdit() {
       document.getElementById('prodEditId').value = '';
       document.getElementById('productForm').reset();
-      setProdUnitRows([]);
       document.getElementById('prodNameAr').dataset.autoFilled = 'true';
       document.getElementById('prodPrice').value = '0.000';
       document.getElementById('prodFormHeading').textContent = 'Add Product or Transport Service';
@@ -2257,7 +2505,7 @@
           '<td><strong>' + escapeHtml(p.name) + '</strong></td>' +
           '<td dir="rtl" style="font-weight:600;">' + escapeHtml(p.nameAr || '-') + '</td>' +
           '<td>' + escapeHtml(p.category || '-') + '</td>' +
-          '<td>' + escapeHtml(unitSummary(p)) + '</td>' +
+          '<td>' + escapeHtml(p.unit) + '</td>' +
           '<td class="num">' + Number(p.price).toFixed(3) + '</td>' +
           '<td class="num">' + p.stock + '</td>' +
           '<td>' +
@@ -2450,11 +2698,11 @@
       document.getElementById('plColCredit').textContent = plMode === 'CUSTOMER' ? 'Received / CN (-)' : 'Paid / DN (-)';
 
       if (!parties.length) {
-        listEl.innerHTML = '<div style="padding:16px; text-align:center; color:var(--muted); font-size:13px;">No ' + (plMode === 'CUSTOMER' ? 'customers' : 'vendors') + ' found.</div>';
+        listEl.innerHTML = '<div style="padding:16px; text-align:center; color:var(--muted); font-size:13px;">No ' + (plMode === 'CUSTOMER' ? 'customers' : 'vendors') + ' found. Add in Customers &amp; Vendors.</div>';
         document.getElementById('plDetailName').textContent = 'No Party Selected';
         document.getElementById('plDetailMeta').textContent = 'Add a party in Customers & Vendors first.';
         document.getElementById('plDetailNetDue').textContent = '0.000 KWD';
-        rowsEl.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted);">No ledger rows to display.</td></tr>';
+        rowsEl.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:16px;">No ' + (plMode === 'CUSTOMER' ? 'customer receivable' : 'vendor payable') + ' entries yet.</td></tr>';
         return;
       }
 
@@ -2513,6 +2761,7 @@
             debit: Number(inv.total || 0),
             credit: 0,
             invId: inv.id,
+            editAction: "editInvoice('" + inv.id + "')",
             delAction: "deleteInvoice('" + inv.id + "')"
           });
         });
@@ -2525,6 +2774,7 @@
             debit: 0,
             credit: Number(v.amount || 0),
             invId: '',
+            editAction: "switchTab('vouchers'); editVoucher('" + v.id + "')",
             delAction: "deleteVoucher('" + v.id + "')"
           });
         });
@@ -2562,6 +2812,7 @@
             debit: Number(bill.total || 0),
             credit: 0,
             invId: '',
+            editAction: "switchTab('purchases'); editPurchase('" + bill.id + "')",
             delAction: "deletePurchase('" + bill.id + "')"
           });
         });
@@ -2574,6 +2825,7 @@
             debit: 0,
             credit: Number(v.amount || 0),
             invId: '',
+            editAction: "switchTab('vouchers'); editVoucher('" + v.id + "')",
             delAction: "deleteVoucher('" + v.id + "')"
           });
         });
@@ -2602,6 +2854,9 @@
             rowsEl.innerHTML = entries.map(function (row) {
         running = Number((running + Number(row.debit || 0) - Number(row.credit || 0)).toFixed(3));
         var btns = [];
+        if (row.editAction) {
+          btns.push('<button class="btn btn-warning btn-sm" onclick="' + row.editAction + '">Edit</button>');
+        }
         if (row.invId) {
           btns.push('<button class="btn btn-outline btn-sm" onclick="openDocumentPreview(\'INVOICE\',\'' + row.invId + '\',\'A4\')">A4 / PDF</button>');
         }
@@ -2622,8 +2877,75 @@
     }
 
     /* ---------------- RECEIPTS & PAYMENTS VOUCHERS ---------------- */
+    function reverseVoucherAllocation(v) {
+      if (!v) return;
+      // Remove bankTx entry created by this voucher
+      state.bankTx = state.bankTx.filter(function (tx) {
+        return tx.vchId !== v.id && tx.description.indexOf(v.number) === -1;
+      });
+      // Reverse allocations applied to invoices or vendor bills
+      var toReverse = Number((Number(v.amount || 0) - Number(v.unallocatedToOpening || 0)).toFixed(3));
+      if (toReverse <= 0) return;
+      var cleanParty = (v.party || '').trim().toLowerCase();
+      if (v.type === 'RECEIPT') {
+        var custInvs = state.invoices.filter(function (i) {
+          return (i.customer || '').trim().toLowerCase() === cleanParty && Number(i.paid || 0) > 0;
+        });
+        custInvs.forEach(function (inv) {
+          if (toReverse <= 0) return;
+          var revertAmt = Math.min(toReverse, Number(inv.paid || 0));
+          inv.paid = Number((Number(inv.paid) - revertAmt).toFixed(3));
+          inv.balance = Number((Number(inv.total) - inv.paid).toFixed(3));
+          inv.status = inv.balance <= 0.0001 ? 'PAID' : (inv.paid > 0 ? 'PARTIAL' : 'UNPAID');
+          toReverse = Number((toReverse - revertAmt).toFixed(3));
+        });
+      } else {
+        var venBills = state.purchases.filter(function (b) {
+          return (b.vendor || '').trim().toLowerCase() === cleanParty && Number(b.paid || 0) > 0;
+        });
+        venBills.forEach(function (bill) {
+          if (toReverse <= 0) return;
+          var revertAmt = Math.min(toReverse, Number(bill.paid || 0));
+          bill.paid = Number((Number(bill.paid) - revertAmt).toFixed(3));
+          bill.balance = Number((Number(bill.total) - bill.paid).toFixed(3));
+          bill.status = bill.balance <= 0.0001 ? 'PAID' : 'UNPAID';
+          toReverse = Number((toReverse - revertAmt).toFixed(3));
+        });
+      }
+    }
+
+    function editVoucher(id) {
+      var v = state.vouchers.find(function (x) { return x.id === id; });
+      if (!v) return;
+      document.getElementById('vchEditId').value = v.id;
+      document.getElementById('vchFormHeading').textContent = 'Edit Voucher #' + v.number;
+      document.getElementById('vchSubmitBtn').textContent = 'Update Receipt / Payment';
+      document.getElementById('vchCancelEditBtn').style.display = 'inline-flex';
+
+      document.getElementById('vchType').value = v.type || 'RECEIPT';
+      document.getElementById('vchPartyLabel').textContent = v.type === 'RECEIPT' ? 'Customer (Receive From) *' : 'Vendor (Pay To) *';
+      document.getElementById('vchDate').value = v.date;
+      document.getElementById('vchParty').value = v.party || '';
+      document.getElementById('vchAccount').value = v.account || 'CASH';
+      document.getElementById('vchAmount').value = Number(v.amount || 0).toFixed(3);
+      document.getElementById('vchNotes').value = v.notes || '';
+      updateVoucherPartyBalanceLabel();
+      document.getElementById('vchAmount').focus();
+    }
+
+    function cancelVoucherEdit() {
+      document.getElementById('vchEditId').value = '';
+      document.getElementById('vchFormHeading').textContent = 'Record Customer Receipt (IN) or Vendor Payment (OUT)';
+      document.getElementById('vchSubmitBtn').textContent = 'Save Receipt / Payment';
+      document.getElementById('vchCancelEditBtn').style.display = 'none';
+      document.getElementById('voucherForm').reset();
+      initDefaults();
+      onVoucherTypeChange();
+    }
+
     function saveVoucher(e) {
       e.preventDefault();
+      var editId = document.getElementById('vchEditId').value;
       var type = document.getElementById('vchType').value; // RECEIPT or PAYMENT
       var date = document.getElementById('vchDate').value;
       var partyInput = document.getElementById('vchParty').value.trim();
@@ -2637,9 +2959,13 @@
         return;
       }
 
+      var oldVch = editId ? state.vouchers.find(function (x) { return x.id === editId; }) : null;
+      if (oldVch) {
+        reverseVoucherAllocation(oldVch);
+      }
+
       var remaining = amount;
       if (type === 'RECEIPT') {
-        // Settle oldest unpaid/partial invoices for this customer first
         var custInvoices = state.invoices
           .filter(function (i) { return i.customer.toLowerCase() === validParty.name.toLowerCase() && Number(i.balance) > 0; })
           .reverse();
@@ -2652,7 +2978,6 @@
           remaining = Number((remaining - apply).toFixed(3));
         });
       } else {
-        // Settle oldest unpaid vendor bills first
         var venBills = state.purchases
           .filter(function (b) { return b.vendor.toLowerCase() === validParty.name.toLowerCase() && Number(b.balance) > 0; })
           .reverse();
@@ -2666,11 +2991,12 @@
         });
       }
 
-      var vchNo = (type === 'RECEIPT' ? 'RCV-' : 'PAY-') + state.settings.nextVoucherNo;
-      state.settings.nextVoucherNo += 1;
+      var vchNo = oldVch ? oldVch.number : ((type === 'RECEIPT' ? 'RCV-' : 'PAY-') + state.settings.nextVoucherNo);
+      if (!oldVch) state.settings.nextVoucherNo += 1;
+      var targetId = oldVch ? oldVch.id : ('VCH-' + Date.now());
 
-      state.vouchers.unshift({
-        id: 'VCH-' + Date.now(),
+      var vchObj = {
+        id: targetId,
         number: vchNo,
         type: type,
         date: date,
@@ -2679,10 +3005,18 @@
         amount: amount,
         unallocatedToOpening: remaining,
         notes: notes
-      });
+      };
+
+      if (oldVch) {
+        var idx = state.vouchers.findIndex(function (x) { return x.id === oldVch.id; });
+        if (idx >= 0) state.vouchers[idx] = vchObj;
+      } else {
+        state.vouchers.unshift(vchObj);
+      }
 
       state.bankTx.unshift({
         id: 'BTX-' + Date.now(),
+        vchId: targetId,
         date: date,
         account: account,
         direction: type === 'RECEIPT' ? 'IN' : 'OUT',
@@ -2691,19 +3025,25 @@
         cleared: true
       });
 
+      document.getElementById('vchEditId').value = '';
+      document.getElementById('vchFormHeading').textContent = 'Record Customer Receipt (IN) or Vendor Payment (OUT)';
+      document.getElementById('vchSubmitBtn').textContent = 'Save Receipt / Payment';
+      document.getElementById('vchCancelEditBtn').style.display = 'none';
+
       saveState();
       document.getElementById('voucherForm').reset();
       initDefaults();
       updateVoucherPartyBalanceLabel();
-      showToast((type === 'RECEIPT' ? 'Receipt ' : 'Payment ') + vchNo + ' recorded (' + fmtKwd(amount) + ').', 'success');
+      showToast((type === 'RECEIPT' ? 'Receipt ' : 'Payment ') + vchNo + (oldVch ? ' updated (' : ' recorded (') + fmtKwd(amount) + ').', 'success');
     }
 
     function deleteVoucher(id) {
       var v = state.vouchers.find(function (x) { return x.id === id; });
       if (!v) return;
-      state.bankTx = state.bankTx.filter(function (tx) {
-        return tx.description.indexOf(v.number) === -1;
-      });
+      reverseVoucherAllocation(v);
+      if (document.getElementById('vchEditId') && document.getElementById('vchEditId').value === id) {
+        cancelVoucherEdit();
+      }
       state.vouchers = state.vouchers.filter(function (x) { return x.id !== id; });
       saveState();
       showToast('Voucher ' + v.number + ' deleted.', 'success');
@@ -2774,7 +3114,7 @@
       row.className = 'line-row';
       row.innerHTML =
         '<select class="item-desc" onchange="onLineItemSelect(this)" required>' + buildProductSelectOptions(desc || '') + '</select>' +
-        '<select class="item-unit" onchange="onUnitChange(this)">' + buildUnitOptions(findProductByName(desc || ''), unit || 'TRIP') + '</select>' +
+        '<input type="text" class="item-unit" placeholder="Unit" value="' + (unit || 'TRIP') + '" />' +
         '<input type="number" step="any" min="0.01" class="item-qty" placeholder="Qty" value="' + (qty || 1) + '" oninput="recalcInvoiceModal()" required />' +
         '<input type="number" step="0.001" min="0" class="item-rate" placeholder="Price" value="' + Number(rate || 0).toFixed(3) + '" oninput="recalcInvoiceModal()" required />' +
         '<input type="text" class="item-total" readonly value="0.000" style="background:#e2e8f0; font-weight:700; text-align:right;" />' +
@@ -2787,10 +3127,9 @@
       var row = selectEl.closest('.line-row');
       var prod = findProductByName(selectEl.value);
       if (prod && row) {
-        row.querySelector('.item-unit').innerHTML = buildUnitOptions(prod, prod.unit);
-        row.querySelector('.item-rate').value = unitPrice(prod, prod.unit).toFixed(3);
+        row.querySelector('.item-unit').value = prod.unit || 'TRIP';
+        row.querySelector('.item-rate').value = Number(prod.price || 0).toFixed(3);
       } else if (row) {
-        row.querySelector('.item-unit').innerHTML = buildUnitOptions(null, 'PCS');
         row.querySelector('.item-rate').value = '0.000';
       }
       recalcInvoiceModal();
@@ -2900,7 +3239,7 @@
         oldInv.items.forEach(function (oldIt) {
           var pOld = findProductByName(oldIt.desc);
           if (pOld && typeof pOld.stock === 'number') {
-            pOld.stock = Number((pOld.stock + stockQty(oldIt.desc, oldIt.unit, oldIt.qty)).toFixed(2));
+            pOld.stock = Number((pOld.stock + Number(oldIt.qty || 0)).toFixed(2));
           }
         });
       }
@@ -2921,7 +3260,7 @@
           items.push({ desc: validProd.name, descAr: validProd.nameAr || '', unit: unit, qty: qty, rate: rate, amount: amount });
           total = Number((total + amount).toFixed(3));
           if (typeof validProd.stock === 'number') {
-            validProd.stock = Number((validProd.stock - stockQty(validProd.name, unit, qty)).toFixed(2));
+            validProd.stock = Number((validProd.stock - qty).toFixed(2));
           }
         }
       });
@@ -2932,7 +3271,7 @@
           oldInv.items.forEach(function (oldIt) {
             var pOld = findProductByName(oldIt.desc);
             if (pOld && typeof pOld.stock === 'number') {
-              pOld.stock = Number((pOld.stock - stockQty(oldIt.desc, oldIt.unit, oldIt.qty)).toFixed(2));
+              pOld.stock = Number((pOld.stock - Number(oldIt.qty || 0)).toFixed(2));
             }
           });
         }
@@ -2986,7 +3325,7 @@
         inv.items.forEach(function (it) {
           var p = findProductByName(it.desc);
           if (p && typeof p.stock === 'number') {
-            p.stock = Number((p.stock + stockQty(it.desc, it.unit, it.qty)).toFixed(2));
+            p.stock = Number((p.stock + Number(it.qty || 0)).toFixed(2));
           }
         });
       }
@@ -3199,11 +3538,6 @@
     }
 
     function triggerSystemPrint() {
-      if (isNativeApp()) {
-        showToast('Printing from the app: saving as PDF - choose Print / Share from the menu.', 'info');
-        shareDocumentAsA4Pdf();
-        return;
-      }
       applyPageCssRule(currentPrintFormat);
       window.print();
     }
@@ -3230,8 +3564,8 @@
       var noLabelAr = isQuote ? 'رقم عرض السعر' : 'رقم الفاتورة';
 
       // A4 at 150 DPI -> 1240 x 1754 px for crisp print & share quality
-      var W = 1240;
-      var H = 1754;
+      var W = 1654;
+      var H = 2339;
       var canvas = document.createElement('canvas');
       canvas.width = W;
       canvas.height = H;
@@ -3546,12 +3880,6 @@
       var pdfBlob = buildRealA4PdfBlob(doc, isQuote);
       var pdfFile = new File([pdfBlob], pdfFileName, { type: 'application/pdf' });
 
-      if (isNativeApp()) {
-        var okNative = await saveOrShareFile(pdfFileName, pdfBlob);
-        if (okNative) showToast('A4 PDF ready: ' + pdfFileName, 'success');
-        return;
-      }
-
       // Share ONLY the A4 PDF file without attaching a text message body
       if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
         try {
@@ -3566,7 +3894,12 @@
       }
 
       // Direct A4 PDF download fallback (no text message or wa.me text link)
-      await saveOrShareFile(pdfFileName, pdfBlob);
+      var url = URL.createObjectURL(pdfBlob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = pdfFileName;
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
       showToast('Downloaded A4 PDF: ' + pdfFileName, 'success');
     }
 
@@ -3653,18 +3986,49 @@
       var prod = findProductByName(val);
       if (prod) {
         document.getElementById('quoteItemDesc').value = prod.name;
-        document.getElementById('quoteUnit').innerHTML = buildUnitOptions(prod, prod.unit);
-        document.getElementById('quoteRate').value = unitPrice(prod, prod.unit).toFixed(3);
+        document.getElementById('quoteUnit').value = prod.unit || 'TRIP';
+        document.getElementById('quoteRate').value = Number(prod.price || 0).toFixed(3);
       }
     }
 
-    function onQuoteUnitChange() {
-      var prod = findProductByName(document.getElementById('quoteItemDesc').value);
-      if (prod) document.getElementById('quoteRate').value = unitPrice(prod, document.getElementById('quoteUnit').value).toFixed(3);
+    function editQuote(id) {
+      var q = state.quotes.find(function (x) { return x.id === id; });
+      if (!q) return;
+      document.getElementById('quoteEditId').value = q.id;
+      document.getElementById('quoteFormHeading').textContent = 'Edit Quotation #' + q.number;
+      document.getElementById('quoteSubmitBtn').textContent = 'Update Quotation';
+      document.getElementById('quoteCancelEditBtn').style.display = 'inline-flex';
+      document.getElementById('quoteNumber').value = q.number;
+      document.getElementById('quoteDate').value = q.date;
+      document.getElementById('quoteCustomer').value = q.customer || '';
+      document.getElementById('quoteItemDesc').value = q.desc || '';
+      document.getElementById('quoteUnit').value = q.unit || 'TRIP';
+      document.getElementById('quoteQty').value = q.qty || 1;
+      document.getElementById('quoteRate').value = Number(q.rate || 0).toFixed(3);
+      document.getElementById('quoteNumber').focus();
+    }
+
+    function cancelQuoteEdit() {
+      document.getElementById('quoteEditId').value = '';
+      document.getElementById('quoteFormHeading').textContent = 'Create Quotation / Estimate';
+      document.getElementById('quoteSubmitBtn').textContent = 'Save Quotation';
+      document.getElementById('quoteCancelEditBtn').style.display = 'none';
+      document.getElementById('quoteForm').reset();
+      initDefaults();
+    }
+
+    function deleteQuote(id) {
+      if (document.getElementById('quoteEditId') && document.getElementById('quoteEditId').value === id) {
+        cancelQuoteEdit();
+      }
+      state.quotes = state.quotes.filter(function (x) { return x.id !== id; });
+      saveState();
+      showToast('Quotation deleted.', 'success');
     }
 
     function saveQuote(e) {
       e.preventDefault();
+      var editId = document.getElementById('quoteEditId').value;
       var number = document.getElementById('quoteNumber').value.trim();
       var date = document.getElementById('quoteDate').value;
       var customer = document.getElementById('quoteCustomer').value.trim();
@@ -3676,16 +4040,29 @@
 
       recordItem(desc);
       var matchedProd = findProductByName(desc);
+      var oldQ = editId ? state.quotes.find(function (x) { return x.id === editId; }) : null;
       var qObj = {
-        id: 'QUO-' + Date.now(), number: number, date: date, customer: customer,
-        desc: desc, descAr: matchedProd ? (matchedProd.nameAr || '') : '', unit: unit, qty: qty, rate: rate, amount: amount, status: 'DRAFT'
+        id: oldQ ? oldQ.id : ('QUO-' + Date.now()),
+        number: number, date: date, customer: customer,
+        desc: desc, descAr: matchedProd ? (matchedProd.nameAr || '') : '',
+        unit: unit, qty: qty, rate: rate, amount: amount,
+        status: oldQ ? oldQ.status : 'DRAFT'
       };
-      state.quotes.unshift(qObj);
-      state.settings.nextQuoteNo += 1;
+      if (oldQ) {
+        var idx = state.quotes.findIndex(function (x) { return x.id === oldQ.id; });
+        if (idx >= 0) state.quotes[idx] = qObj;
+      } else {
+        state.quotes.unshift(qObj);
+        state.settings.nextQuoteNo += 1;
+      }
+      document.getElementById('quoteEditId').value = '';
+      document.getElementById('quoteFormHeading').textContent = 'Create Quotation / Estimate';
+      document.getElementById('quoteSubmitBtn').textContent = 'Save Quotation';
+      document.getElementById('quoteCancelEditBtn').style.display = 'none';
       saveState();
       document.getElementById('quoteForm').reset();
       initDefaults();
-      showToast('Quotation #' + number + ' saved.', 'success');
+      showToast('Quotation #' + number + (oldQ ? ' updated.' : ' saved.'), 'success');
       openDocumentPreview('QUOTE', qObj.id, 'A4');
     }
 
@@ -3714,7 +4091,7 @@
       row.className = 'line-row';
       row.innerHTML =
         '<input type="text" class="item-desc" list="itemsDatalist" placeholder="Item / Service Description" value="' + escapeHtml(desc || '') + '" oninput="onBillLineItemInput(this)" required />' +
-        '<select class="item-unit" onchange="onUnitChange(this)">' + buildUnitOptions(findProductByName(desc || ''), unit || 'PCS') + '</select>' +
+        '<input type="text" class="item-unit" placeholder="Unit" value="' + escapeHtml(unit || 'PCS') + '" />' +
         '<input type="number" step="any" min="0.01" class="item-qty" placeholder="Qty" value="' + (qty || 1) + '" oninput="recalcBillForm()" required />' +
         '<input type="number" step="0.001" min="0" class="item-rate" placeholder="Rate (KWD)" value="' + Number(rate || 0).toFixed(3) + '" oninput="recalcBillForm()" required />' +
         '<input type="text" class="item-total" readonly value="0.000" style="background:#e2e8f0; font-weight:700; text-align:right;" />' +
@@ -3726,10 +4103,9 @@
     function onBillLineItemInput(inputEl) {
       var row = inputEl.closest('.line-row');
       var prod = findProductByName(inputEl.value);
-      if (prod && row && row.dataset.prod !== prod.name) {
-        row.dataset.prod = prod.name;
-        row.querySelector('.item-unit').innerHTML = buildUnitOptions(prod, prod.unit);
-        row.querySelector('.item-rate').value = unitPrice(prod, prod.unit).toFixed(3);
+      if (prod && row) {
+        row.querySelector('.item-unit').value = prod.unit || 'PCS';
+        row.querySelector('.item-rate').value = Number(prod.price || 0).toFixed(3);
       }
       recalcBillForm();
     }
@@ -3807,7 +4183,7 @@
         bill.items.forEach(function (it) {
           var p = findProductByName(it.desc);
           if (p && typeof p.stock === 'number') {
-            p.stock = Number((p.stock - stockQty(it.desc, it.unit, it.qty)).toFixed(2));
+            p.stock = Number((p.stock - Number(it.qty || 0)).toFixed(2));
           }
         });
       }
@@ -3837,7 +4213,7 @@
         oldBill.items.forEach(function (oldIt) {
           var pOld = findProductByName(oldIt.desc);
           if (pOld && typeof pOld.stock === 'number') {
-            pOld.stock = Number((pOld.stock - stockQty(oldIt.desc, oldIt.unit, oldIt.qty)).toFixed(2));
+            pOld.stock = Number((pOld.stock - Number(oldIt.qty || 0)).toFixed(2));
           }
         });
       }
@@ -3857,7 +4233,7 @@
           recordItem(desc);
           var prod = findProductByName(desc);
           if (prod && typeof prod.stock === 'number') {
-            prod.stock = Number((prod.stock + stockQty(prod.name, unit, qty)).toFixed(2));
+            prod.stock = Number((prod.stock + qty).toFixed(2));
           }
         }
       });
@@ -3867,7 +4243,7 @@
           oldBill.items.forEach(function (oldIt) {
             var pOld = findProductByName(oldIt.desc);
             if (pOld && typeof pOld.stock === 'number') {
-              pOld.stock = Number((pOld.stock + stockQty(oldIt.desc, oldIt.unit, oldIt.qty)).toFixed(2));
+              pOld.stock = Number((pOld.stock + Number(oldIt.qty || 0)).toFixed(2));
             }
           });
         }
@@ -3991,7 +4367,6 @@
       document.getElementById('setCompanyEn').value = s.companyEn;
       document.getElementById('setCompanyAr').value = s.companyAr;
       document.getElementById('setTaglineEn').value = s.taglineEn;
-      document.getElementById('setChequePayee').value = s.chequePayee || s.companyEn;
       document.getElementById('setAddressEn').value = s.addressEn;
       document.getElementById('setAddressAr').value = s.addressAr;
       document.getElementById('setPhones').value = s.phones;
@@ -4010,6 +4385,8 @@
       document.getElementById('autoBackupMetaText').textContent = s.lastAutoBackupTs
         ? ('Last Auto-Backup: ' + new Date(s.lastAutoBackupTs).toLocaleString())
         : 'Last Auto-Backup: Never';
+      if (document.getElementById('setSyncUrl')) document.getElementById('setSyncUrl').value = s.syncUrl || '';
+      if (document.getElementById('setSyncToken')) document.getElementById('setSyncToken').value = s.syncToken || '';
     }
 
     function saveSettings(e) {
@@ -4017,7 +4394,6 @@
       state.settings.companyEn = document.getElementById('setCompanyEn').value.trim();
       state.settings.companyAr = document.getElementById('setCompanyAr').value.trim();
       state.settings.taglineEn = document.getElementById('setTaglineEn').value.trim();
-      state.settings.chequePayee = document.getElementById('setChequePayee').value.trim();
       state.settings.addressEn = document.getElementById('setAddressEn').value.trim();
       state.settings.addressAr = document.getElementById('setAddressAr').value.trim();
       state.settings.phones = document.getElementById('setPhones').value.trim();
@@ -4062,12 +4438,18 @@
         lines.push(['"' + inv.number + '"', '"' + inv.date + '"', '"' + inv.customer + '"', '"' + (inv.salesman || '') + '"', '"' + inv.mode + '"', Number(inv.total).toFixed(3), Number(inv.paid).toFixed(3), Number(inv.balance).toFixed(3), '"' + inv.status + '"'].join(','));
       });
       var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      saveOrShareFile('AlBatros-Pro-Invoices-' + todayStr() + '.csv', blob);
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'AlBatros-Pro-Invoices-' + todayStr() + '.csv';
+      a.click();
     }
 
     function downloadJsonBackup() {
       var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      saveOrShareFile('AlBatros-Pro-Backup-' + todayStr() + '.json', blob);
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'AlBatros-Pro-Backup-' + todayStr() + '.json';
+      a.click();
     }
 
     function restoreJsonBackup(e) {
@@ -4076,11 +4458,7 @@
       var reader = new FileReader();
       reader.onload = function (ev) {
         try {
-          var parsedBk = JSON.parse(ev.target.result);
-          var merged = deepCopy(DEFAULT_STATE);
-          for (var bk in parsedBk) { if (bk !== 'settings') merged[bk] = parsedBk[bk]; }
-          if (parsedBk.settings) { for (var bs in parsedBk.settings) merged.settings[bs] = parsedBk.settings[bs]; }
-          state = merged;
+          state = JSON.parse(ev.target.result);
           saveState();
           showToast('Backup restored.', 'success');
         } catch (err) { showToast('Invalid backup file.', 'error'); }
@@ -4093,6 +4471,92 @@
       saveState();
       initDefaults();
       showToast('Data reset to 3901.', 'success');
+    }
+
+
+    /* ---------------- REAL-TIME SYNC CONNECTOR (APP + WEBSITE) ---------------- */
+    function getSyncConfig() {
+      return {
+        url: (state.settings && state.settings.syncUrl) ? String(state.settings.syncUrl).trim() : '',
+        token: (state.settings && state.settings.syncToken) ? String(state.settings.syncToken).trim() : ''
+      };
+    }
+
+    function updateSyncBadge(labelText, cls) {
+      var b = document.getElementById('rtSyncBadge');
+      if (!b) return;
+      b.textContent = labelText;
+      b.className = 'badge ' + (cls || 'badge-draft');
+    }
+
+    async function pushStateToRealtimeSync() {
+      var cfg = getSyncConfig();
+      if (!cfg.url) return;
+      try {
+        var endpoint = cfg.url.replace(/\/+$/, '') + '/api/collections/albatros_state/records/main';
+        var headers = { 'Content-Type': 'application/json' };
+        if (cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
+        var resp = await fetch(endpoint, {
+          method: 'PATCH',
+          headers: headers,
+          body: JSON.stringify({ payload: state, updatedAt: new Date().toISOString() })
+        });
+        if (!resp.ok) {
+          // Try POST if record does not exist yet
+          await fetch(cfg.url.replace(/\/+$/, '') + '/api/collections/albatros_state/records', {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify({ id: 'main', payload: state, updatedAt: new Date().toISOString() })
+          });
+        }
+        updateSyncBadge('Synced Live', 'badge-paid');
+      } catch (e) {
+        updateSyncBadge('Sync Pending', 'badge-partial');
+      }
+    }
+
+    async function pullFromRealtimeSync() {
+      var cfg = getSyncConfig();
+      if (!cfg.url) {
+        showToast('Enter Sync / PocketBase URL first.', 'error');
+        return;
+      }
+      try {
+        var endpoint = cfg.url.replace(/\/+$/, '') + '/api/collections/albatros_state/records/main';
+        var headers = {};
+        if (cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
+        var resp = await fetch(endpoint, { headers: headers });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        var rec = await resp.json();
+        if (rec && rec.payload && typeof rec.payload === 'object') {
+          var merged = deepCopy(DEFAULT_STATE);
+          for (var k in rec.payload) { if (k !== 'settings') merged[k] = rec.payload[k]; }
+          if (rec.payload.settings) {
+            for (var s in rec.payload.settings) merged.settings[s] = rec.payload.settings[s];
+          }
+          merged.settings.syncUrl = cfg.url;
+          merged.settings.syncToken = cfg.token;
+          state = merged;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          refreshAll();
+          updateSyncBadge('Synced Live', 'badge-paid');
+          showToast('Latest data synced from server.', 'success');
+        }
+      } catch (e) {
+        updateSyncBadge('Sync Error', 'badge-unpaid');
+        showToast('Could not reach sync server. Check URL / VPN.', 'error');
+      }
+    }
+
+    async function saveAndTestRealtimeSync() {
+      var uEl = document.getElementById('setSyncUrl');
+      var tEl = document.getElementById('setSyncToken');
+      if (!uEl) return;
+      state.settings.syncUrl = uEl.value.trim();
+      state.settings.syncToken = tEl ? tEl.value.trim() : '';
+      saveState();
+      await pushStateToRealtimeSync();
+      await pullFromRealtimeSync();
     }
 
     function refreshAll() {
@@ -4188,7 +4652,10 @@
           '<td>' + escapeHtml(v.account) + '</td>' +
           '<td>' + escapeHtml(v.notes || '-') + '</td>' +
           '<td class="num"><strong>' + Number(v.amount).toFixed(3) + '</strong></td>' +
-          '<td><button class="btn btn-danger btn-sm" onclick="deleteVoucher(\'' + v.id + '\')">Delete</button></td>' +
+          '<td>' +
+            '<button class="btn btn-warning btn-sm" onclick="editVoucher(\'' + v.id + '\')">Edit</button> ' +
+            '<button class="btn btn-danger btn-sm" onclick="deleteVoucher(\'' + v.id + '\')">Delete</button>' +
+          '</td>' +
         '</tr>';
       }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No receipts or payments recorded yet.</td></tr>';
 
@@ -4202,6 +4669,8 @@
           '<td class="num">' + Number(q.amount).toFixed(3) + '</td>' +
           '<td><span class="badge badge-draft">' + q.status + '</span></td>' +
           '<td>' +
+            '<button class="btn btn-warning btn-sm" onclick="editQuote(\'' + q.id + '\')">Edit</button> ' +
+            '<button class="btn btn-danger btn-sm" onclick="deleteQuote(\'' + q.id + '\')">Delete</button> ' +
             '<button class="btn btn-outline btn-sm" onclick="openDocumentPreview(\'QUOTE\',\'' + q.id + '\',\'A4\')">📄 A4 PDF / Share</button> ' +
             (q.status !== 'INVOICED' ? '<button class="btn btn-primary btn-sm" onclick="convertQuoteToInvoice(\'' + q.id + '\')">Convert to Inv</button>' : '') +
           '</td>' +
@@ -4271,17 +4740,15 @@
         if (el && !el.value) el.value = t;
       });
       document.getElementById('quoteNumber').value = String(state.settings.nextQuoteNo);
-      var qu = document.getElementById('quoteUnit');
-      if (qu && !qu.options.length) qu.innerHTML = buildUnitOptions(null, 'TRIP');
       document.getElementById('billNumber').value = String(state.settings.nextBillNo);
       if (document.getElementById('billLineItemsContainer') && document.getElementById('billLineItemsContainer').children.length === 0) {
         resetBillLineItems();
       }
     }
 
-    try { initDefaults(); } catch (e) { console.error(e); }
-    try { refreshAll(); } catch (e) { console.error(e); try { showToast('Startup error: ' + e.message, 'error'); } catch (x) {} }
-    try { checkWeeklyAutoBackup(); } catch (e) { console.error(e); }
+    initDefaults();
+    refreshAll();
+    checkWeeklyAutoBackup();
   </script>
 </body>
 </html>

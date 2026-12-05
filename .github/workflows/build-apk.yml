@@ -63,7 +63,22 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          set -o pipefail
+          ./gradlew assembleDebug --stacktrace --console=plain 2>&1 | tee ../gradle-build.log
+
+      # On failure, print the real Gradle error in the Annotations panel
+      - name: Show Gradle error
+        if: failure()
+        run: |
+          f=gradle-build.log
+          [ -f "$f" ] || exit 0
+          msg=$(grep -A30 -m1 "What went wrong" "$f" | cut -c1-400 || true)
+          errs=$(grep -m8 -E "error:|Error:|FAILURE|Could not|Unsupported|not found|Caused by" "$f" | cut -c1-300 || true)
+          [ -n "$msg" ] || msg=$(tail -40 "$f" | cut -c1-300)
+          full="$msg"$'\n'"--- key lines ---"$'\n'"$errs"
+          { echo '### Gradle error'; echo '```'; echo "$full"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          full=$(printf '%s\n' "$full" | sed -e 's/%/%25/g' -e 's/\r//g' | awk 'BEGIN{ORS="%0A"}{print}')
+          echo "::error title=GRADLE ERROR::$full"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v5

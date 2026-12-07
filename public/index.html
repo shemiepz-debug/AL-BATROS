@@ -351,6 +351,9 @@ button.a-chip{border:1px solid #b6e0fb;font-family:inherit;cursor:pointer;color:
   V.sell=function(m){
     var d=D[m], sup=m==="purchase";
     if(!d.pay) d.pay="CASH";
+    if(!d.date) d.date=localToday();
+    if(!d.no) d.no=nextNo(m);
+    var dateLbl=m==="quote"?"Quotation Date":m==="purchase"?"Purchase Date":"Sale Date";
     var cats=read("product").map(function(p){return p.category;}).filter(function(c,i,a){return c&&a.indexOf(c)===i;});
     var pObj=d.customer?findParty(d.customer):null, dueBal=pObj?balanceOf(pObj):0;
     return top((d.editId?"Edit ":"")+TITLE[m],'<button class="a-ico" data-go="party" aria-label="Add customer">👤</button>')+
@@ -361,6 +364,10 @@ button.a-chip{border:1px solid #b6e0fb;font-family:inherit;cursor:pointer;color:
         '<button type="button" class="btn btn-line" style="min-height:42px;font-size:13px;color:#0077d1;border-color:#bae6fd;background:#f0f9ff" data-go="product">＋ New Product</button>'+
       '</div>'+
       '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px">'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">'+
+          '<div><div style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px">📅 '+dateLbl+'</div><input id="s-date" type="date" value="'+esc(d.date)+'" data-d="date" style="min-height:44px;padding:8px 10px;font-size:14px"></div>'+
+          '<div><div style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px"># '+TITLE[m]+' No</div><input id="s-no" value="'+esc(d.no)+'" data-d="no" style="min-height:44px;padding:8px 10px;font-size:14px"></div>'+
+        '</div>'+
         '<div style="font-size:13px;font-weight:600;color:#334155;margin-bottom:6px">'+(sup?"Supplier":"Customer")+'</div>'+
         '<div style="position:relative;display:flex;gap:6px"><div style="position:relative;flex:1"><input id="s-customer" value="'+esc(d.customer||"")+'" data-sug="'+(sup?"supplier":"customer")+'" data-d="customer" autocomplete="off" placeholder="🔍 Search '+(sup?"supplier":"customer")+' name or phone..." style="padding-right:36px"><div class="a-sug" id="sug-s-customer" hidden></div></div>'+(d.customer?'<button type="button" class="a-plus" style="flex:0 0 46px;font-size:18px" data-a="clearcust" aria-label="Clear">✕</button>':'')+'</div>'+
         (dueBal>0?'<div style="margin-top:6px;font-size:12px;color:#ea580c;font-weight:600">Outstanding Balance: '+kd(dueBal)+' KWD</div>':'')+
@@ -393,7 +400,9 @@ button.a-chip{border:1px solid #b6e0fb;font-family:inherit;cursor:pointer;color:
     h+='<div class="a-sum"><span>Subtotal</span><span id="sub">'+kd(t.sub)+'</span></div>'+input("d-discount","Discount (KWD)",d.discount,DEC+' data-d="discount" placeholder="0.000"')+
       '<div class="a-sum total"><span>Total</span><span id="tot">'+kd(t.total)+' KWD</span></div>';
     if(m!=="quote") h+='<div class="a-radios">'+[["CASH","Cash (paid)"],["CREDIT","Credit (due)"]].map(function(x){return '<label><input type="radio" name="pay" data-d="pay" value="'+x[0]+'"'+(d.pay===x[0]?" checked":"")+'>'+x[1]+'</label>';}).join("")+'</div>';
-    h+='<details><summary>More info ⌄</summary>'+input("d-no",TITLE[m]+" number",d.no,'data-d="no"')+input("d-date","Date",d.date,'type="date" data-d="date"')+(m==="sale"?input("d-salesman","Salesman",d.salesman,'data-d="salesman"'):'')+input("d-remarks","Remarks",d.remarks,'data-d="remarks"')+'</details></div>';
+    var cDateLbl=m==="quote"?"Quotation Date":m==="purchase"?"Purchase Date":"Sale Date";
+    h+='<div class="a-row2">'+input("d-date",cDateLbl,d.date,'type="date" data-d="date"')+input("d-no",TITLE[m]+" number",d.no,'data-d="no"')+'</div>';
+    h+='<details><summary>More info ⌄</summary>'+(m==="sale"?input("d-salesman","Salesman",d.salesman,'data-d="salesman"'):'')+input("d-remarks","Remarks",d.remarks,'data-d="remarks"')+'</details></div>';
     return h+'<div class="a-bottom"><button class="a-btn" data-a="save" id="saveBtn">Save • '+kd(t.total)+' KWD →</button></div>';
   };
   V.list=function(kind){
@@ -544,7 +553,7 @@ button.a-chip{border:1px solid #b6e0fb;font-family:inherit;cursor:pointer;color:
       if(navDepth>0){navDepth--;history.back();}
       else go("home");
     }
-    else if(a==="pick"){var p=read("product").filter(function(x){return x.id===id;})[0];addToCart(m,{pid:p.id,desc:p.name,ar:p.ar||"",unit:p.unit||"",qty:1,price:priceFor(p,m)});toast("Added "+p.name);render(true);}
+    else if(a==="pick"){var p=read("product").filter(function(x){return x.id===id;})[0];addToCart(m,{pid:p.id,desc:p.name,ar:p.ar||"",unit:p.unit||"",qty:1,price:priceFor(p,m)});search="";toast("Added "+p.name);render(true);}
     else if(a==="clearcust"){D[m].customer="";render(true);}
     else if(a==="setpay"){D[m].pay=b.dataset.v;render(true);}
     else if(a==="clearsearch"){search="";cat="";render(true);}
@@ -601,6 +610,7 @@ button.a-chip{border:1px solid #b6e0fb;font-family:inherit;cursor:pointer;color:
   });
   document.addEventListener("change",function(e){
     var el=e.target;
+    if(el.dataset&&el.dataset.d){D[mode()][el.dataset.d]=el.value;}
     if(el.dataset.u!==undefined){CART[mode()][+el.dataset.u].unit=el.value;}
     else if(el.dataset.su!==undefined){CART[mode()][+el.dataset.su].unit=el.value;}
     else if(el.id.indexOf("r-")===0){R[el.id.slice(2)]=el.value;if(el.id==="r-type"||el.id==="r-period") render(true); else drawReport();}
@@ -625,6 +635,12 @@ button.a-chip{border:1px solid #b6e0fb;font-family:inherit;cursor:pointer;color:
     function val(i){return f.querySelector("#"+i).value.trim();}
     if(f.id==="f-login") login(val("lu"),f.querySelector("#lp").value);
     else if(f.id==="f-quick") saveQuick(f);
+    else if(f.id==="f-exp"){
+      var amt=r3(num(f.querySelector("#eqa").value)), dt=f.querySelector("#eqd").value, party=f.querySelector("#eqp").value.trim(), notes=f.querySelector("#eqn").value.trim();
+      if(!(amt>0)||!dt){toast("Enter amount and expense date");return;}
+      var l=read("expense");l.unshift({id:uid(),date:dt,amount:amt,category:f.querySelector("#eqc").value,party:party,notes:notes,by:session().name});
+      if(write("expense",l)){toast("Expense saved under "+dt);render(true);}
+    }
     else if(f.id==="f-auth"){
       if(!isAdmin()) return;
       var old=session().name.toLowerCase();
@@ -833,7 +849,8 @@ button.a-chip{border:1px solid #b6e0fb;font-family:inherit;cursor:pointer;color:
     var d=localToday(), sets=[["sale","Today's Sales"],["purchase","Today's Purchases"],["expense","Today's Expenses"]], T={};
     sets.forEach(function(s){T[s[0]]=total(s[0],onDay(s[0],d));});
     var h=top("Today KWD")+'<div class="a-body"><div class="a-sub" style="text-align:center">'+d+'</div><div class="a-cards">'+[["sale","Sales"],["purchase","Purchases"],["expense","Expenses"]].map(function(s){return '<div><small>'+s[1]+'</small><b id="t-'+s[0]+'">'+kd(T[s[0]])+'</b></div>';}).join("")+'</div><div class="a-sum total" style="margin:0 -20px"><span>Sales − Purchases − Expenses</span><span>'+kd(r3(T.sale-T.purchase-T.expense))+'</span></div>';
-    h+='<div class="a-sec">Quick entry</div><div class="a-tabs">'+[["sale","＋ Sale"],["purchase","＋ Purchase"],["expense","＋ Expense"]].map(function(x){return '<button type="button" data-a="quick" data-v="'+x[0]+'" class="'+(quick===x[0]?"on":"")+'">'+x[1]+'</button>';}).join("")+'</div><form id="f-quick">'+input("qa","Amount (KWD) *","",'type="number" step="0.001" min="0.001" inputmode="decimal" required')+input("qd","Date *",d,'type="date" required');
+    var qDateLbl=quick==="expense"?"Expense Date *":quick==="purchase"?"Purchase Date *":"Sale Date *";
+    h+='<div class="a-sec">Quick entry</div><div class="a-tabs">'+[["sale","＋ Sale"],["purchase","＋ Purchase"],["expense","＋ Expense"]].map(function(x){return '<button type="button" data-a="quick" data-v="'+x[0]+'" class="'+(quick===x[0]?"on":"")+'">'+x[1]+'</button>';}).join("")+'</div><form id="f-quick">'+input("qa","Amount (KWD) *","",'type="number" step="0.001" min="0.001" inputmode="decimal" required')+input("qd",qDateLbl,d,'type="date" required');
     if(quick==="expense") h+=field("Category",'<select id="qc">'+CATS.map(function(c){return '<option>'+c+'</option>';}).join("")+'</select>')+input("qp","Paid to","");
     else {
       var names=read("party").filter(function(p){return quick==="purchase"?p.type==="Supplier":p.type!=="Supplier";});
@@ -860,9 +877,19 @@ button.a-chip{border:1px solid #b6e0fb;font-family:inherit;cursor:pointer;color:
     toast(date===localToday()?"Saved":"Saved under "+date);render(true);
   }
   V.expenses=function(){
-    var l=read("expense");
-    return top("Expenses")+'<div class="a-body">'+(l.map(function(v){return entryRow("expense",v);}).join("")||'<div class="a-empty">No expenses yet.</div>')+'<div class="a-sum total"><span>Total</span><span>'+kd(total("expense",l))+'</span></div></div><div class="a-bottom"><button class="a-btn" data-a="newexp">＋ Add Expense</button></div>';
+    var l=read("expense"), d=localToday();
+    return top("Expenses")+'<div class="a-body">'+
+      '<form id="f-exp" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:14px">'+
+        '<div style="font-size:13px;font-weight:600;color:#334155">Book Expense</div>'+
+        '<div class="a-row2">'+input("eqd","Expense Date *",d,'type="date" required')+input("eqa","Amount (KWD) *","",'type="number" step="0.001" min="0.001" inputmode="decimal" required')+'</div>'+
+        '<div class="a-row2">'+field("Category",'<select id="eqc">'+CATS.map(function(c){return '<option>'+c+'</option>';}).join("")+'</select>')+input("eqp","Paid to","")+'</div>'+
+        input("eqn","Notes","")+
+        '<button class="a-btn" style="margin-top:12px;min-height:46px;font-size:15px">Save Expense</button>'+
+      '</form>'+
+      (l.map(function(v){return entryRow("expense",v);}).join("")||'<div class="a-empty">No expenses yet.</div>')+
+      '<div class="a-sum total"><span>Total</span><span>'+kd(total("expense",l))+'</span></div></div>';
   };
+
 
   /* ---------- PDF reports ---------- */
   var R={type:"summary",period:"daily",date:"",from:"",to:""};
@@ -902,8 +929,45 @@ button.a-chip{border:1px solid #b6e0fb;font-family:inherit;cursor:pointer;color:
     }
     if(snap){var bl=balances(R.type==="payable");tbl([R.type==="payable"?"Supplier":"Customer","Balance (KWD)"],[4,1.5],bl.map(function(x){return [x[0],kd(x[1])];}),["Total",kd(r3(bl.reduce(function(s,x){return s+x[1];},0)))],1);}
     else if(R.type==="summary"){
-      var sm=function(t){return total(t,read(t).filter(function(v){return v.date>=r[0]&&v.date<=r[1];}));}, a=sm("sale"), b=sm("purchase"), e=sm("expense");
-      tbl(["Item","KWD"],[4,1.5],[["Sales",kd(a)],["Purchases",kd(b)],["Expenses",kd(e)]],["Sales − Purchases − Expenses",kd(r3(a-b-e))],1);
+      var allS=read("sale"), allP=read("purchase"), allE=read("expense");
+      var prevBal=r3(
+        total("sale",allS.filter(function(v){return v.date<r[0];}))-
+        total("purchase",allP.filter(function(v){return v.date<r[0];}))-
+        total("expense",allE.filter(function(v){return v.date<r[0];}))
+      );
+      var prevCash=r3(
+        allS.filter(function(v){return v.date<r[0];}).reduce(function(s,v){return s+paidOf(v);},0)-
+        allP.filter(function(v){return v.date<r[0];}).reduce(function(s,v){return s+paidOf(v);},0)-
+        total("expense",allE.filter(function(v){return v.date<r[0];}))
+      );
+      var sList=allS.filter(function(v){return v.date>=r[0]&&v.date<=r[1];}),
+          pList=allP.filter(function(v){return v.date>=r[0]&&v.date<=r[1];}),
+          eList=allE.filter(function(v){return v.date>=r[0]&&v.date<=r[1];});
+      var a=total("sale",sList), b=total("purchase",pList), e=total("expense",eList);
+      var periodNet=r3(a-b-e), closeBal=r3(prevBal+periodNet);
+      var cashNet=r3(sList.reduce(function(s,v){return s+paidOf(v);},0)-pList.reduce(function(s,v){return s+paidOf(v);},0)-e);
+      var closeCash=r3(prevCash+cashNet);
+      tbl(["Summary & Balance","KWD"],[4,1.5],[
+        ["Previous Balance (Carried Forward)",kd(prevBal)],
+        ["Sales",kd(a)],
+        ["Purchases",kd(b)],
+        ["Expenses",kd(e)],
+        ["Period Balance (Sales − Purchases − Expenses)",kd(periodNet)],
+        ["Cash Balance (After Expenses)",kd(closeCash)]
+      ],["Closing Balance",kd(closeBal)],1);
+      var dMap={};
+      function addD(dt,k,val){if(!dMap[dt]) dMap[dt]={s:0,p:0,e:0};dMap[dt][k]=r3(dMap[dt][k]+val);}
+      sList.forEach(function(v){addD(v.date,"s",v.total);});
+      pList.forEach(function(v){addD(v.date,"p",v.total);});
+      eList.forEach(function(v){addD(v.date,"e",num(v.amount));});
+      var runBal=prevBal;
+      var dRows=Object.keys(dMap).sort().map(function(dt){
+        var x=dMap[dt], dayNet=r3(x.s-x.p-x.e);
+        runBal=r3(runBal+dayNet);
+        return [dt,kd(x.s),kd(x.p),kd(x.e),kd(dayNet),kd(runBal)];
+      });
+      head("Daily Balance / الرصيد اليومي");
+      tbl(["Date","Sales","Purchases","Expenses","Day Bal.","Closing Bal."],[1.3,1.1,1.1,1.1,1.1,1.2],dRows,["Total",kd(a),kd(b),kd(e),kd(periodNet),kd(closeBal)],5);
       sec("sale");sec("purchase");sec("expense");
     } else sec(R.type);
     return {title:title,sub:sub,items:it};
